@@ -1,0 +1,225 @@
+import { Resend } from "resend";
+
+export interface EmailDeliveryResult {
+  sent: boolean;
+  reason?: string;
+}
+
+export interface LeadEmailPayload {
+  leadId: string;
+  contactName: string;
+  organisationName: string;
+  email: string;
+  phone?: string;
+  country: string;
+  timezone?: string;
+  organisationType: string;
+  servicesInterested: string[];
+  message: string;
+}
+
+export interface ContractorApplicationEmailPayload {
+  applicationId: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  country: string;
+  timezone?: string;
+  primaryTrack: string;
+  yearsExperience?: string;
+  skills: string[];
+  availability: string;
+  portfolioUrl?: string;
+  coverNote: string;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function isPlaceholder(value: string | undefined): boolean {
+  if (!value) return true;
+  const trimmed = value.trim();
+  return (
+    trimmed.length === 0 ||
+    trimmed.includes("re_your_api_key") ||
+    trimmed.includes("owner@example.org")
+  );
+}
+
+export function getResendConfig(): {
+  client: Resend;
+  from: string;
+  notificationTo: string;
+} | null {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.RESEND_FROM_EMAIL?.trim() || "Tolione GS <onboarding@resend.dev>";
+  const notificationTo = process.env.LEADS_NOTIFICATION_EMAIL?.trim();
+
+  if (isPlaceholder(apiKey) || isPlaceholder(notificationTo)) {
+    return null;
+  }
+
+  return {
+    client: new Resend(apiKey!),
+    from,
+    notificationTo: notificationTo!,
+  };
+}
+
+export async function sendDiscoveryCallEmails(
+  payload: LeadEmailPayload,
+  resendOverride?: { client: Pick<Resend, "emails">; from: string; notificationTo: string } | null
+): Promise<EmailDeliveryResult> {
+  const config = resendOverride === undefined ? getResendConfig() : resendOverride;
+  if (!config) {
+    return { sent: false, reason: "resend_not_configured" };
+  }
+
+  const servicesLabel = payload.servicesInterested.join(", ");
+
+  const internalText = [
+    `New Discovery Call Request (${payload.leadId})`,
+    `Organisation: ${payload.organisationName}`,
+    `Contact: ${payload.contactName}`,
+    `Email: ${payload.email}`,
+    `Phone: ${payload.phone || "Not provided"}`,
+    `Country: ${payload.country}`,
+    `Time zone: ${payload.timezone || "Not provided"}`,
+    `Organisation type: ${payload.organisationType}`,
+    `Services of interest: ${servicesLabel}`,
+    "",
+    "Message:",
+    payload.message,
+  ].join("\n");
+
+  const internalHtml = `
+    <h2>New Discovery Call Request</h2>
+    <p><strong>Reference:</strong> ${escapeHtml(payload.leadId)}</p>
+    <ul>
+      <li><strong>Organisation:</strong> ${escapeHtml(payload.organisationName)}</li>
+      <li><strong>Contact:</strong> ${escapeHtml(payload.contactName)}</li>
+      <li><strong>Email:</strong> ${escapeHtml(payload.email)}</li>
+      <li><strong>Phone:</strong> ${escapeHtml(payload.phone || "Not provided")}</li>
+      <li><strong>Country:</strong> ${escapeHtml(payload.country)}</li>
+      <li><strong>Time zone:</strong> ${escapeHtml(payload.timezone || "Not provided")}</li>
+      <li><strong>Type:</strong> ${escapeHtml(payload.organisationType)}</li>
+      <li><strong>Services:</strong> ${escapeHtml(servicesLabel)}</li>
+    </ul>
+    <p><strong>Message:</strong></p>
+    <p>${escapeHtml(payload.message).replaceAll("\n", "<br />")}</p>
+  `;
+
+  const receiptText = [
+    `Hello ${payload.contactName},`,
+    "",
+    "Thank you for contacting Tolione GS to request a discovery call.",
+    `We have logged your enquiry for ${payload.organisationName} (Ref: ${payload.leadId}) and will follow up by email with available meeting times.`,
+    "",
+    "Warm regards,",
+    "Tolione GS",
+    "Innovate • Deliver • Grow",
+  ].join("\n");
+
+  try {
+    const internalResponse = await config.client.emails.send({
+      from: config.from,
+      to: config.notificationTo,
+      replyTo: payload.email,
+      subject: `Discovery Call Request: ${payload.organisationName}`,
+      text: internalText,
+      html: internalHtml,
+    });
+
+    if (internalResponse.error) {
+      return { sent: false, reason: internalResponse.error.message };
+    }
+
+    await config.client.emails.send({
+      from: config.from,
+      to: payload.email,
+      subject: "We received your discovery call request — Tolione GS",
+      text: receiptText,
+    });
+
+    return { sent: true };
+  } catch (err) {
+    return {
+      sent: false,
+      reason: err instanceof Error ? err.message : "unknown_email_error",
+    };
+  }
+}
+
+export async function sendContractorApplicationEmails(
+  payload: ContractorApplicationEmailPayload,
+  resendOverride?: { client: Pick<Resend, "emails">; from: string; notificationTo: string } | null
+): Promise<EmailDeliveryResult> {
+  const config = resendOverride === undefined ? getResendConfig() : resendOverride;
+  if (!config) {
+    return { sent: false, reason: "resend_not_configured" };
+  }
+
+  const skillsLabel = payload.skills.length > 0 ? payload.skills.join(", ") : "None listed";
+
+  const internalText = [
+    `New Contractor Application (${payload.applicationId})`,
+    `Applicant: ${payload.fullName}`,
+    `Email: ${payload.email}`,
+    `Phone: ${payload.phone || "Not provided"}`,
+    `Country: ${payload.country}`,
+    `Time zone: ${payload.timezone || "Not provided"}`,
+    `Primary track: ${payload.primaryTrack}`,
+    `Experience: ${payload.yearsExperience || "Not provided"}`,
+    `Availability: ${payload.availability}`,
+    `Skills: ${skillsLabel}`,
+    `Portfolio / LinkedIn: ${payload.portfolioUrl || "Not provided"}`,
+    "",
+    "Cover note:",
+    payload.coverNote,
+  ].join("\n");
+
+  const receiptText = [
+    `Hello ${payload.fullName},`,
+    "",
+    "Thank you for applying to work with Tolione GS.",
+    `We have received your application (Ref: ${payload.applicationId}) and will review it against upcoming client and training cohort needs.`,
+    "",
+    "Warm regards,",
+    "Tolione GS",
+    "Innovate • Deliver • Grow",
+  ].join("\n");
+
+  try {
+    const internalResponse = await config.client.emails.send({
+      from: config.from,
+      to: config.notificationTo,
+      replyTo: payload.email,
+      subject: `Contractor Application: ${payload.fullName} (${payload.primaryTrack})`,
+      text: internalText,
+    });
+
+    if (internalResponse.error) {
+      return { sent: false, reason: internalResponse.error.message };
+    }
+
+    await config.client.emails.send({
+      from: config.from,
+      to: payload.email,
+      subject: "We received your application — Tolione GS",
+      text: receiptText,
+    });
+
+    return { sent: true };
+  } catch (err) {
+    return {
+      sent: false,
+      reason: err instanceof Error ? err.message : "unknown_email_error",
+    };
+  }
+}
