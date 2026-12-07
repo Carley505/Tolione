@@ -3,26 +3,48 @@ import Link from "next/link";
 import * as React from "react";
 import {
   ArrowRight,
+  Award,
   Building2,
   CalendarClock,
   CheckCircle2,
   ClipboardList,
+  Clock,
   FileUp,
   FolderKanban,
+  Receipt,
   Users,
 } from "lucide-react";
 import { PortalPageGuard } from "@/components/portal/portal-page-guard";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDateInTimezone } from "@/lib/formatters";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  SUPPORTED_CURRENCIES,
+  formatDateInTimezone,
+  formatMoneyMinor,
+} from "@/lib/formatters";
 import { getPortalOverviewMetrics } from "@/lib/portal/phase3-queries";
 import { getPortalPhase4OverviewExtras } from "@/lib/portal/phase4-queries";
+import { getPortalPhase5DashboardExtras } from "@/lib/portal/phase5-queries";
+import { formatMinutesAsHours } from "@/lib/validations/portal-phase5";
 
 export const metadata: Metadata = {
   title: "Workspace",
   robots: { index: false, follow: false },
 };
+
+function formatCurrencyBreakdown(totals: Record<"USD" | "CAD" | "KES", number>): string {
+  const parts = SUPPORTED_CURRENCIES.filter((c) => totals[c] > 0).map((c) =>
+    formatMoneyMinor(totals[c], c)
+  );
+  return parts.length > 0 ? parts.join(" • ") : "No open monetary balances";
+}
 
 export default function PortalHomePage() {
   return (
@@ -30,14 +52,17 @@ export default function PortalHomePage() {
       fallbackTitle="Loading secure portal workspace..."
       render={async (context) => {
         const { profile, supabase } = context;
-        const [metrics, extras] = await Promise.all([
+        const [metrics, extras, p5] = await Promise.all([
           getPortalOverviewMetrics(supabase, profile.role, profile.id),
           getPortalPhase4OverviewExtras(supabase),
+          getPortalPhase5DashboardExtras(supabase, profile.role, profile.id),
         ]);
         const canOpenClientPages =
           profile.role === "admin" ||
           profile.role === "staff" ||
           profile.role === "client";
+        const canReviewTime = profile.role === "admin" || profile.role === "staff";
+        const canSeeInvoices = profile.role === "admin" || profile.role === "client";
 
         return (
           <div className="space-y-6">
@@ -103,6 +128,64 @@ export default function PortalHomePage() {
                   {extras.overdueTasksCount} overdue • {extras.openDocRequestsCount} doc request(s)
                 </CardContent>
               </Card>
+
+              <Card className="border-border-soft bg-white">
+                <CardHeader className="pb-2">
+                  <CardDescription>Grant Pipeline</CardDescription>
+                  <CardTitle className="flex items-center gap-2 text-3xl">
+                    <Award className="h-6 w-6 text-blue-strong" aria-hidden="true" />
+                    {p5.grantOpenCount}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="text-xs text-muted-ink">
+                  {p5.grantAwardedCount} awarded • {formatCurrencyBreakdown(p5.grantPipelineByCurrency)}
+                </CardContent>
+              </Card>
+
+              {canReviewTime && (
+                <Card className="border-border-soft bg-white">
+                  <CardHeader className="pb-2">
+                    <CardDescription>Pending Time Approvals</CardDescription>
+                    <CardTitle className="flex items-center gap-2 text-3xl">
+                      <Clock className="h-6 w-6 text-blue-strong" aria-hidden="true" />
+                      {p5.pendingTimeApprovalsCount}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="text-xs text-muted-ink">
+                    Submitted contractor entries awaiting review
+                  </CardContent>
+                </Card>
+              )}
+
+              {profile.role === "contractor" && (
+                <Card className="border-border-soft bg-white">
+                  <CardHeader className="pb-2">
+                    <CardDescription>This Month&apos;s Time &amp; Payouts</CardDescription>
+                    <CardTitle className="flex items-center gap-2 text-3xl">
+                      <Clock className="h-6 w-6 text-blue-strong" aria-hidden="true" />
+                      {formatMinutesAsHours(p5.ownMonthlyMinutes)}h
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="text-xs text-muted-ink">
+                    {p5.ownPayoutPendingCount} pending/approved payout(s)
+                  </CardContent>
+                </Card>
+              )}
+
+              {canSeeInvoices && (
+                <Card className="border-border-soft bg-white">
+                  <CardHeader className="pb-2">
+                    <CardDescription>Unpaid Invoices</CardDescription>
+                    <CardTitle className="flex items-center gap-2 text-3xl">
+                      <Receipt className="h-6 w-6 text-blue-strong" aria-hidden="true" />
+                      {p5.unpaidInvoicesCount}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="text-xs text-muted-ink">
+                    {p5.overdueInvoicesCount} overdue • {formatCurrencyBreakdown(p5.unpaidInvoicesByCurrency)}
+                  </CardContent>
+                </Card>
+              )}
             </div>
 
             {profile.role === "contractor" && metrics.ownContractor && (
@@ -204,6 +287,123 @@ export default function PortalHomePage() {
                 </CardContent>
               </Card>
 
+              <Card className="border-border-soft bg-white">
+                <CardHeader className="flex flex-row items-center justify-between gap-2">
+                  <div>
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <Award className="h-5 w-5 text-blue-strong" aria-hidden="true" />
+                      Grant Pipeline &amp; Report Dates
+                    </CardTitle>
+                    <CardDescription>
+                      Upcoming grant submission deadlines and post-award reports.
+                    </CardDescription>
+                  </div>
+                  <Link
+                    href="/portal/grants"
+                    prefetch={false}
+                    className={buttonVariants({ variant: "secondary", size: "sm" })}
+                  >
+                    Open Grants
+                  </Link>
+                </CardHeader>
+                <CardContent>
+                  {p5.upcomingGrantMilestones.length === 0 ? (
+                    <p className="text-sm text-muted-ink">
+                      No upcoming grant deadlines or reporting dates scheduled.
+                    </p>
+                  ) : (
+                    <ul className="divide-y divide-border-soft">
+                      {p5.upcomingGrantMilestones.map((item) => (
+                        <li
+                          key={item.id}
+                          className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-navy">
+                              {item.opportunity_title}
+                            </p>
+                            <p className="text-xs text-muted-ink">
+                              {item.organisation_name} •{" "}
+                              {item.kind === "report" ? "Report due " : "Deadline "}
+                              {formatDateInTimezone(item.due_at, profile.timezone)}
+                            </p>
+                          </div>
+                          <Badge variant="mist">{item.stage}</Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </CardContent>
+              </Card>
+
+              {canReviewTime && (
+                <Card className="border-border-soft bg-white">
+                  <CardHeader className="flex flex-row items-center justify-between gap-2">
+                    <div>
+                      <CardTitle className="flex items-center gap-2 text-lg">
+                        <Clock className="h-5 w-5 text-blue-strong" aria-hidden="true" />
+                        Contractor Workload &amp; Approvals
+                      </CardTitle>
+                      <CardDescription>
+                        Active tasks, monthly logged hours, and submitted entries awaiting review.
+                      </CardDescription>
+                    </div>
+                    <Link
+                      href="/portal/time"
+                      prefetch={false}
+                      className={buttonVariants({ variant: "secondary", size: "sm" })}
+                    >
+                      Review Time
+                    </Link>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {p5.pendingTimeQueue.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-navy">
+                          Pending Approvals ({p5.pendingTimeApprovalsCount})
+                        </p>
+                        <ul className="divide-y divide-border-soft rounded-lg border border-border-soft bg-mist/40 px-3">
+                          {p5.pendingTimeQueue.map((entry) => (
+                            <li
+                              key={entry.id}
+                              className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs"
+                            >
+                              <span className="font-medium text-navy">
+                                {entry.contractor_name} • {entry.organisation_name}
+                              </span>
+                              <span className="text-muted-ink">
+                                {entry.work_date} • {formatMinutesAsHours(entry.duration_minutes)} hrs
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {p5.contractorWorkload.length === 0 ? (
+                      <p className="text-sm text-muted-ink">
+                        No contractor assignments or hours logged this month.
+                      </p>
+                    ) : (
+                      <ul className="divide-y divide-border-soft">
+                        {p5.contractorWorkload.map((cw) => (
+                          <li
+                            key={cw.profile_id}
+                            className="flex items-center justify-between gap-2 py-2 text-sm"
+                          >
+                            <span className="font-semibold text-navy">{cw.full_name}</span>
+                            <span className="text-xs text-muted-ink">
+                              {cw.openTasksCount} open task(s) •{" "}
+                              {formatMinutesAsHours(cw.monthlyLoggedMinutes)} hrs this month
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
               {profile.role === "admin" && (
                 <Card className="border-border-soft bg-white">
                   <CardHeader className="flex flex-row items-center justify-between gap-2">
@@ -254,7 +454,7 @@ export default function PortalHomePage() {
 
               <Card
                 className={
-                  profile.role === "admin"
+                  profile.role === "admin" || profile.role === "staff"
                     ? "border-border-soft bg-white lg:col-span-2"
                     : "border-border-soft bg-white"
                 }

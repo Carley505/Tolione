@@ -20,8 +20,8 @@ export default function PortalLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div className="flex min-h-full flex-col bg-mist/45 text-ink">
-      <header className="border-b border-border-soft bg-white">
+    <div className="flex min-h-full flex-col bg-mist/45 text-ink print:bg-white">
+      <header className="border-b border-border-soft bg-white print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
@@ -53,7 +53,7 @@ export default function PortalLayout({
         {children}
       </main>
 
-      <footer className="border-t border-border-soft bg-white">
+      <footer className="border-t border-border-soft bg-white print:hidden">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted-ink sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>
             Tolione GS Portal — Private client, contractor, and delivery workspace.

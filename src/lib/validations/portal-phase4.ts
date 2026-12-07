@@ -44,6 +44,7 @@ export const COMMENT_ENTITY_TYPES = [
   "task",
   "engagement",
   "document_request",
+  "grant",
 ] as const;
 export type CommentEntityType = (typeof COMMENT_ENTITY_TYPES)[number];
 

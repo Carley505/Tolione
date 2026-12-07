@@ -78,9 +78,39 @@ const PORTAL_NAV_ITEMS: PortalNavItem[] = [
     roles: ["admin", "staff", "contractor"],
   },
   {
+    href: "/portal/grants",
+    label: "Grants",
+    roles: ["admin", "staff", "contractor", "client"],
+  },
+  {
     href: "/portal/documents",
     label: "Documents",
     roles: ["admin", "staff", "contractor", "client"],
+  },
+  {
+    href: "/portal/time",
+    label: "Time",
+    roles: ["admin", "staff"],
+  },
+  {
+    href: "/portal/time",
+    label: "Time & Payouts",
+    roles: ["contractor"],
+  },
+  {
+    href: "/portal/billing",
+    label: "Billing & Payouts",
+    roles: ["admin"],
+  },
+  {
+    href: "/portal/billing",
+    label: "Invoices",
+    roles: ["client"],
+  },
+  {
+    href: "/portal/reports",
+    label: "Reports",
+    roles: ["admin", "staff"],
   },
   {
     href: "/portal/governance",
@@ -133,10 +163,10 @@ export function PortalWorkspaceFrame({
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 print:space-y-0 print:p-0">
       <IdleTimeoutGuard timeoutMinutes={idleTimeoutMinutes} />
 
-      <div className="rounded-xl border border-border-soft bg-white p-4 shadow-[0_8px_24px_-12px_rgba(0,27,77,0.12)] sm:px-6">
+      <div className="rounded-xl border border-border-soft bg-white p-4 shadow-[0_8px_24px_-12px_rgba(0,27,77,0.12)] sm:px-6 print:hidden">
         <div className="flex flex-col gap-4 border-b border-border-soft pb-4 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">

@@ -610,7 +610,9 @@ export async function createCommentRecord(params: {
       ? "tasks"
       : input.entityType === "engagement"
         ? "engagements"
-        : "document_requests";
+        : input.entityType === "grant"
+          ? "grants"
+          : "document_requests";
 
   const { data: parentEntity } = await supabase
     .from(entityTable)
@@ -670,6 +672,24 @@ export async function createCommentRecord(params: {
         type: "comment_added",
         title: "New message posted on an assigned task.",
         targetPath: `/portal/tasks?task=${input.entityId}`,
+        origin,
+        sendEmail: false,
+      });
+    }
+  } else if (input.entityType === "grant") {
+    const serviceClient = getSupabaseServiceClient();
+    const { data: grantRow } = await serviceClient
+      .from("grants")
+      .select("lead_writer_id")
+      .eq("id", input.entityId)
+      .maybeSingle();
+
+    if (grantRow?.lead_writer_id && String(grantRow.lead_writer_id) !== actor.id) {
+      await emitPortalNotification({
+        recipientId: String(grantRow.lead_writer_id),
+        type: "grant_comment_added",
+        title: "New message posted on a grant application you lead.",
+        targetPath: `/portal/grants?grant=${input.entityId}`,
         origin,
         sendEmail: false,
       });
