@@ -200,6 +200,14 @@ test.describe("Portal invite-only auth guards & role flows", () => {
 
     await page.goto("/portal/mfa", { waitUntil: "networkidle" });
     await expect(page).toHaveURL(/\/portal\/login\?next=%2Fportal%2Fmfa/);
+
+    await page.goto("/", { waitUntil: "networkidle" });
+    const portalFooterLink = page
+      .locator("footer")
+      .getByRole("link", { name: /^portal sign in$/i });
+    await expect(portalFooterLink).toBeVisible();
+    await portalFooterLink.click();
+    await expect(page).toHaveURL(/\/portal\/login$/);
   });
 
   test("routes unverified Admin to mandatory TOTP MFA gate and blocks bypassing /portal", async ({

@@ -72,6 +72,14 @@ export function getResendConfig(): {
   };
 }
 
+export interface PortalInviteEmailPayload {
+  recipientEmail: string;
+  recipientName: string;
+  roleLabel: "client portal" | "contractor workspace";
+  organisationName?: string;
+  inviteUrl: string;
+}
+
 export async function sendDiscoveryCallEmails(
   payload: LeadEmailPayload,
   resendOverride?: { client: Pick<Resend, "emails">; from: string; notificationTo: string } | null
@@ -215,6 +223,75 @@ export async function sendContractorApplicationEmails(
       text: receiptText,
     });
 
+    return { sent: true };
+  } catch (err) {
+    return {
+      sent: false,
+      reason: err instanceof Error ? err.message : "unknown_email_error",
+    };
+  }
+}
+
+/**
+ * Sends invite links only — never sensitive internal notes, rates, or credentials (Brief §7.10).
+ */
+export async function sendPortalInviteEmail(
+  payload: PortalInviteEmailPayload,
+  resendOverride?: { client: Pick<Resend, "emails">; from: string } | null
+): Promise<EmailDeliveryResult> {
+  const config =
+    resendOverride === undefined
+      ? (() => {
+          const apiKey = process.env.RESEND_API_KEY?.trim();
+          const from =
+            process.env.RESEND_FROM_EMAIL?.trim() || "Tolione GS <onboarding@resend.dev>";
+          if (isPlaceholder(apiKey)) return null;
+          return { client: new Resend(apiKey!), from };
+        })()
+      : resendOverride;
+
+  if (!config) {
+    return { sent: false, reason: "resend_not_configured" };
+  }
+
+  const contextLine = payload.organisationName
+    ? `You have been invited to the Tolione GS ${payload.roleLabel} for ${payload.organisationName}.`
+    : `You have been invited to the Tolione GS ${payload.roleLabel}.`;
+
+  const text = [
+    `Hello ${payload.recipientName},`,
+    "",
+    contextLine,
+    "Activate your portal access and set your password using the secure single-use link below:",
+    "",
+    payload.inviteUrl,
+    "",
+    "This invite link is personal to your email address. Do not forward it.",
+    "",
+    "Tolione GS",
+    "Innovate • Deliver • Grow",
+  ].join("\n");
+
+  const html = `
+    <p>Hello ${escapeHtml(payload.recipientName)},</p>
+    <p>${escapeHtml(contextLine)}</p>
+    <p>Activate your portal access and set your password using this single-use link:</p>
+    <p><a href="${escapeHtml(payload.inviteUrl)}">Activate Tolione GS Portal Access</a></p>
+    <p style="font-size:12px;color:#475569;">If you were not expecting this invitation, you can ignore this message.</p>
+  `;
+
+  try {
+    const response = await config.client.emails.send({
+      from: config.from,
+      to: payload.recipientEmail,
+      subject: "Your invitation to the Tolione GS Portal",
+      text,
+      html,
+    });
+
+    if (response.error) {
+      return { sent: false, reason: response.error.message };
+    }
     return { sent: true };
   } catch (err) {
     return {

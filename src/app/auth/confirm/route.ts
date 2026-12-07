@@ -91,7 +91,7 @@ export async function GET(request: NextRequest) {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    path: "/portal",
+    path: "/",
     maxAge: 60 * 60 * 24,
   });
   return redirectResponse;

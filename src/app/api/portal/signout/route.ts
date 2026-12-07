@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
 
   response.cookies.delete({
     name: PORTAL_LAST_ACTIVITY_COOKIE,
-    path: "/portal",
+    path: "/",
   });
 
   return response;

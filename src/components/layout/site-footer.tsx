@@ -67,6 +67,15 @@ export function SiteFooter() {
                   Request a discovery call
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/portal/login"
+                  prefetch={false}
+                  className="inline-flex min-h-8 items-center transition-colors hover:text-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan rounded"
+                >
+                  Portal sign in
+                </Link>
+              </li>
               {CONFIRMED_CONTACT.email && (
                 <li>Email: {CONFIRMED_CONTACT.email}</li>
               )}

@@ -71,7 +71,7 @@ export async function updatePortalSession(request: NextRequest): Promise<NextRes
       loginUrl.pathname = "/portal/login";
       loginUrl.searchParams.set("reason", "idle_timeout");
       const redirectResponse = copyCookies(supabaseResponse, NextResponse.redirect(loginUrl));
-      redirectResponse.cookies.delete({ name: PORTAL_LAST_ACTIVITY_COOKIE, path: "/portal" });
+      redirectResponse.cookies.delete({ name: PORTAL_LAST_ACTIVITY_COOKIE, path: "/" });
       return redirectResponse;
     }
 
@@ -79,7 +79,37 @@ export async function updatePortalSession(request: NextRequest): Promise<NextRes
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
-      path: "/portal",
+      path: "/",
+      maxAge: 60 * 60 * 24,
+    });
+  } else if (
+    pathname.startsWith("/api/portal") &&
+    pathname !== "/api/portal/signout" &&
+    pathname !== "/api/portal/audit" &&
+    hasAuthenticatedUser
+  ) {
+    const lastActivityMs = parseActivityTimestamp(
+      request.cookies.get(PORTAL_LAST_ACTIVITY_COOKIE)?.value
+    );
+    const nowMs = Date.now();
+    if (isIdleSessionExpired(lastActivityMs, nowMs, resolvePortalIdleTimeoutMinutes())) {
+      await supabase.auth.signOut();
+      const expiredResponse = copyCookies(
+        supabaseResponse,
+        NextResponse.json(
+          { error: "Session timed out due to inactivity." },
+          { status: 401 }
+        )
+      );
+      expiredResponse.cookies.delete({ name: PORTAL_LAST_ACTIVITY_COOKIE, path: "/" });
+      return expiredResponse;
+    }
+
+    supabaseResponse.cookies.set(PORTAL_LAST_ACTIVITY_COOKIE, String(nowMs), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
       maxAge: 60 * 60 * 24,
     });
   }
