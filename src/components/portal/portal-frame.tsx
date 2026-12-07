@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Bell, CheckCheck, LogOut, ShieldCheck } from "lucide-react";
 import { IdleTimeoutGuard } from "@/components/portal/idle-timeout-guard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,8 @@ import {
   type AuthenticatorAssuranceLevel,
   type PortalRole,
 } from "@/lib/auth/session-rules";
+import { formatDateInTimezone } from "@/lib/formatters";
+import type { PortalNotificationRow } from "@/lib/portal/phase4-queries";
 import { cn } from "@/lib/utils";
 
 interface PortalWorkspaceFrameProps {
@@ -23,6 +25,8 @@ interface PortalWorkspaceFrameProps {
   };
   aal: AuthenticatorAssuranceLevel;
   idleTimeoutMinutes: number;
+  notifications?: PortalNotificationRow[];
+  unreadNotificationCount?: number;
   children: React.ReactNode;
 }
 
@@ -59,6 +63,31 @@ const PORTAL_NAV_ITEMS: PortalNavItem[] = [
     roles: ["admin", "staff"],
   },
   {
+    href: "/portal/engagements",
+    label: "Engagements",
+    roles: ["admin", "staff"],
+  },
+  {
+    href: "/portal/engagements",
+    label: "Projects",
+    roles: ["client"],
+  },
+  {
+    href: "/portal/tasks",
+    label: "Tasks",
+    roles: ["admin", "staff", "contractor"],
+  },
+  {
+    href: "/portal/documents",
+    label: "Documents",
+    roles: ["admin", "staff", "contractor", "client"],
+  },
+  {
+    href: "/portal/governance",
+    label: "Governance",
+    roles: ["admin"],
+  },
+  {
     href: "/portal/profile",
     label: "Profile & Onboarding",
     roles: ["contractor"],
@@ -74,12 +103,34 @@ export function PortalWorkspaceFrame({
   profile,
   aal,
   idleTimeoutMinutes,
+  notifications = [],
+  unreadNotificationCount = 0,
   children,
 }: PortalWorkspaceFrameProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [notifOpen, setNotifOpen] = React.useState(false);
+  const [markingRead, setMarkingRead] = React.useState(false);
+
   const visibleNavItems = PORTAL_NAV_ITEMS.filter((item) =>
     item.roles.includes(profile.role)
   );
+
+  async function handleMarkNotificationsRead(notificationId?: string) {
+    setMarkingRead(true);
+    try {
+      await fetch("/api/portal/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          notificationId ? { notificationId } : { markAllRead: true }
+        ),
+      });
+      router.refresh();
+    } finally {
+      setMarkingRead(false);
+    }
+  }
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -110,13 +161,94 @@ export function PortalWorkspaceFrame({
             </p>
           </div>
 
-          <form action="/api/portal/signout" method="post" className="shrink-0">
-            <Button type="submit" variant="secondary" size="sm">
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              Sign out
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              aria-expanded={notifOpen}
+              aria-controls="portal-notifications-panel"
+              onClick={() => setNotifOpen((prev) => !prev)}
+            >
+              <Bell className="h-4 w-4" aria-hidden="true" />
+              <span>Notifications</span>
+              {unreadNotificationCount > 0 && (
+                <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-strong px-1.5 text-xs font-bold text-white">
+                  {unreadNotificationCount}
+                </span>
+              )}
             </Button>
-          </form>
+
+            <form action="/api/portal/signout" method="post">
+              <Button type="submit" variant="secondary" size="sm">
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                Sign out
+              </Button>
+            </form>
+          </div>
         </div>
+
+        {notifOpen && (
+          <div
+            id="portal-notifications-panel"
+            role="region"
+            aria-label="Recent notifications"
+            className="mt-3 space-y-3 rounded-xl border border-border-soft bg-mist/60 p-4 text-sm"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-semibold text-navy">
+                Notifications ({unreadNotificationCount} unread)
+              </p>
+              {unreadNotificationCount > 0 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={markingRead}
+                  onClick={() => void handleMarkNotificationsRead()}
+                >
+                  <CheckCheck className="h-4 w-4" aria-hidden="true" />
+                  Mark all read
+                </Button>
+              )}
+            </div>
+
+            {notifications.length === 0 ? (
+              <p className="text-xs text-muted-ink">No recent notifications.</p>
+            ) : (
+              <ul className="divide-y divide-border-soft rounded-lg border border-border-soft bg-white">
+                {notifications.slice(0, 6).map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-xs"
+                  >
+                    <Link
+                      href={item.target_path}
+                      prefetch={false}
+                      onClick={() => {
+                        setNotifOpen(false);
+                        if (!item.read_at) {
+                          void handleMarkNotificationsRead(item.id);
+                        }
+                      }}
+                      className={cn(
+                        "hover:underline",
+                        item.read_at
+                          ? "text-muted-ink"
+                          : "font-semibold text-navy"
+                      )}
+                    >
+                      {item.title}
+                    </Link>
+                    <span className="text-muted-ink">
+                      {formatDateInTimezone(item.created_at, profile.timezone, true)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
 
         <nav
           aria-label="Portal workspace sections"

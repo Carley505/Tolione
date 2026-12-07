@@ -235,6 +235,75 @@ export async function sendContractorApplicationEmails(
 /**
  * Sends invite links only — never sensitive internal notes, rates, or credentials (Brief §7.10).
  */
+export interface PortalNotificationEmailPayload {
+  recipientEmail: string;
+  recipientName: string;
+  title: string;
+  targetUrl: string;
+}
+
+/**
+ * Sends workflow reminder links only — never internal comments, file titles, or client data (Brief §7.10).
+ */
+export async function sendPortalNotificationEmail(
+  payload: PortalNotificationEmailPayload,
+  resendOverride?: { client: Pick<Resend, "emails">; from: string } | null
+): Promise<EmailDeliveryResult> {
+  const config =
+    resendOverride === undefined
+      ? (() => {
+          const apiKey = process.env.RESEND_API_KEY?.trim();
+          const from =
+            process.env.RESEND_FROM_EMAIL?.trim() || "Tolione GS <onboarding@resend.dev>";
+          if (isPlaceholder(apiKey)) return null;
+          return { client: new Resend(apiKey!), from };
+        })()
+      : resendOverride;
+
+  if (!config) {
+    return { sent: false, reason: "resend_not_configured" };
+  }
+
+  const text = [
+    `Hello ${payload.recipientName},`,
+    "",
+    payload.title,
+    "Sign in to the Tolione GS Portal to review this update:",
+    payload.targetUrl,
+    "",
+    "For privacy, confidential task details and documents stay inside the portal.",
+    "",
+    "Tolione GS",
+  ].join("\n");
+
+  const html = `
+    <p>Hello ${escapeHtml(payload.recipientName)},</p>
+    <p>${escapeHtml(payload.title)}</p>
+    <p><a href="${escapeHtml(payload.targetUrl)}">Open in Tolione GS Portal</a></p>
+    <p style="font-size:12px;color:#475569;">For privacy, full work item details and files remain inside the secure portal.</p>
+  `;
+
+  try {
+    const response = await config.client.emails.send({
+      from: config.from,
+      to: payload.recipientEmail,
+      subject: "Tolione GS Portal notification",
+      text,
+      html,
+    });
+
+    if (response.error) {
+      return { sent: false, reason: response.error.message };
+    }
+    return { sent: true };
+  } catch (err) {
+    return {
+      sent: false,
+      reason: err instanceof Error ? err.message : "unknown_email_error",
+    };
+  }
+}
+
 export async function sendPortalInviteEmail(
   payload: PortalInviteEmailPayload,
   resendOverride?: { client: Pick<Resend, "emails">; from: string } | null

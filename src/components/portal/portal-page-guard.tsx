@@ -8,6 +8,7 @@ import { PortalWorkspaceFrame } from "@/components/portal/portal-frame";
 import { Card, CardHeader } from "@/components/ui/card";
 import { requirePortalSession, type PortalSessionState } from "@/lib/auth/portal";
 import { resolvePortalIdleTimeoutMinutes, type PortalRole } from "@/lib/auth/session-rules";
+import { getPortalNotificationsFeed } from "@/lib/portal/phase4-queries";
 
 type AuthenticatedContext = Extract<PortalSessionState, { status: "authenticated" }>;
 
@@ -28,11 +29,18 @@ async function GuardedPortalContent({
     redirect("/portal");
   }
 
+  const notificationsFeed = await getPortalNotificationsFeed(
+    context.supabase,
+    context.profile.id
+  );
+
   return (
     <PortalWorkspaceFrame
       profile={context.profile}
       aal={context.aal}
       idleTimeoutMinutes={resolvePortalIdleTimeoutMinutes()}
+      notifications={notificationsFeed.notifications}
+      unreadNotificationCount={notificationsFeed.unreadCount}
     >
       {await render(context)}
     </PortalWorkspaceFrame>

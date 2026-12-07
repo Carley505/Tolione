@@ -1,13 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import * as React from "react";
-import { ArrowRight, Building2, CheckCircle2, ClipboardList, Users } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  CalendarClock,
+  CheckCircle2,
+  ClipboardList,
+  FileUp,
+  FolderKanban,
+  Users,
+} from "lucide-react";
 import { PortalPageGuard } from "@/components/portal/portal-page-guard";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateInTimezone } from "@/lib/formatters";
 import { getPortalOverviewMetrics } from "@/lib/portal/phase3-queries";
+import { getPortalPhase4OverviewExtras } from "@/lib/portal/phase4-queries";
 
 export const metadata: Metadata = {
   title: "Workspace",
@@ -20,7 +30,10 @@ export default function PortalHomePage() {
       fallbackTitle="Loading secure portal workspace..."
       render={async (context) => {
         const { profile, supabase } = context;
-        const metrics = await getPortalOverviewMetrics(supabase, profile.role, profile.id);
+        const [metrics, extras] = await Promise.all([
+          getPortalOverviewMetrics(supabase, profile.role, profile.id),
+          getPortalPhase4OverviewExtras(supabase),
+        ]);
         const canOpenClientPages =
           profile.role === "admin" ||
           profile.role === "staff" ||
@@ -39,73 +52,58 @@ export default function PortalHomePage() {
               </CardHeader>
             </Card>
 
-            {profile.role === "admin" && (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Card className="border-border-soft bg-white">
-                  <CardHeader className="pb-2">
-                    <CardDescription>New Enquiries</CardDescription>
-                    <CardTitle className="text-3xl">{metrics.leadsNewCount}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-xs text-muted-ink">
-                    {metrics.leadsOpenCount} open in discovery pipeline
-                  </CardContent>
-                </Card>
-                <Card className="border-border-soft bg-white">
-                  <CardHeader className="pb-2">
-                    <CardDescription>Client Organisations</CardDescription>
-                    <CardTitle className="text-3xl">{metrics.organisationsCount}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-xs text-muted-ink">
-                    {metrics.organisationsOnboardingCount} currently onboarding
-                  </CardContent>
-                </Card>
-                <Card className="border-border-soft bg-white">
-                  <CardHeader className="pb-2">
-                    <CardDescription>Pending Applications</CardDescription>
-                    <CardTitle className="text-3xl">
-                      {metrics.contractorAppsPendingCount}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-xs text-muted-ink">
-                    Submitted, reviewing, or interview
-                  </CardContent>
-                </Card>
-                <Card className="border-border-soft bg-white">
-                  <CardHeader className="pb-2">
-                    <CardDescription>Active Contractors</CardDescription>
-                    <CardTitle className="text-3xl">{metrics.contractorsActiveCount}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-xs text-muted-ink">
-                    Invited, onboarding, or active
-                  </CardContent>
-                </Card>
-              </div>
-            )}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {profile.role === "admin" && (
+                <>
+                  <Card className="border-border-soft bg-white">
+                    <CardHeader className="pb-2">
+                      <CardDescription>New Enquiries</CardDescription>
+                      <CardTitle className="text-3xl">{metrics.leadsNewCount}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="text-xs text-muted-ink">
+                      {metrics.leadsOpenCount} open in pipeline
+                    </CardContent>
+                  </Card>
+                  <Card className="border-border-soft bg-white">
+                    <CardHeader className="pb-2">
+                      <CardDescription>Client Organisations</CardDescription>
+                      <CardTitle className="text-3xl">{metrics.organisationsCount}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="text-xs text-muted-ink">
+                      {metrics.organisationsOnboardingCount} currently onboarding
+                    </CardContent>
+                  </Card>
+                </>
+              )}
 
-            {profile.role === "staff" && (
-              <div className="grid gap-4 sm:grid-cols-3">
-                <Card className="border-border-soft bg-white">
-                  <CardHeader className="pb-2">
-                    <CardDescription>Assigned Organisations</CardDescription>
-                    <CardTitle className="text-3xl">{metrics.organisationsCount}</CardTitle>
-                  </CardHeader>
-                </Card>
-                <Card className="border-border-soft bg-white">
-                  <CardHeader className="pb-2">
-                    <CardDescription>Onboarding Active</CardDescription>
-                    <CardTitle className="text-3xl">
-                      {metrics.organisationsOnboardingCount}
-                    </CardTitle>
-                  </CardHeader>
-                </Card>
-                <Card className="border-border-soft bg-white">
-                  <CardHeader className="pb-2">
-                    <CardDescription>Accessible Contractors</CardDescription>
-                    <CardTitle className="text-3xl">{metrics.contractorsActiveCount}</CardTitle>
-                  </CardHeader>
-                </Card>
-              </div>
-            )}
+              <Card className="border-border-soft bg-white">
+                <CardHeader className="pb-2">
+                  <CardDescription>Active Engagements</CardDescription>
+                  <CardTitle className="flex items-center gap-2 text-3xl">
+                    <FolderKanban className="h-6 w-6 text-blue-strong" aria-hidden="true" />
+                    {extras.activeEngagementsCount}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="text-xs text-muted-ink">
+                  {profile.role === "contractor"
+                    ? "Assigned client engagements"
+                    : "Books, grants & management"}
+                </CardContent>
+              </Card>
+
+              <Card className="border-border-soft bg-white">
+                <CardHeader className="pb-2">
+                  <CardDescription>Deadlines &amp; Overdue</CardDescription>
+                  <CardTitle className="flex items-center gap-2 text-3xl">
+                    <CalendarClock className="h-6 w-6 text-blue-strong" aria-hidden="true" />
+                    {extras.upcomingDeadlines.length}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="text-xs text-muted-ink">
+                  {extras.overdueTasksCount} overdue • {extras.openDocRequestsCount} doc request(s)
+                </CardContent>
+              </Card>
+            </div>
 
             {profile.role === "contractor" && metrics.ownContractor && (
               <Card className="border-border-soft bg-white">
@@ -146,6 +144,66 @@ export default function PortalHomePage() {
             )}
 
             <div className="grid gap-6 lg:grid-cols-2">
+              <Card className="border-border-soft bg-white">
+                <CardHeader className="flex flex-row items-center justify-between gap-2">
+                  <div>
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <CalendarClock className="h-5 w-5 text-blue-strong" aria-hidden="true" />
+                      Overdue &amp; Upcoming 7-Day Deadlines
+                    </CardTitle>
+                    <CardDescription>
+                      Time-sensitive tasks and milestones due within 7 days.
+                    </CardDescription>
+                  </div>
+                  <Link
+                    href={profile.role === "client" ? "/portal/documents" : "/portal/tasks"}
+                    prefetch={false}
+                    className={buttonVariants({ variant: "secondary", size: "sm" })}
+                  >
+                    {profile.role === "client" ? (
+                      <>
+                        <FileUp className="h-4 w-4" aria-hidden="true" />
+                        Requests
+                      </>
+                    ) : (
+                      "Open Tasks"
+                    )}
+                  </Link>
+                </CardHeader>
+                <CardContent>
+                  {extras.upcomingDeadlines.length === 0 ? (
+                    <p className="text-sm text-muted-ink">
+                      No upcoming deadlines in the next 7 days.
+                    </p>
+                  ) : (
+                    <ul className="divide-y divide-border-soft">
+                      {extras.upcomingDeadlines.map((item) => (
+                        <li
+                          key={item.id}
+                          className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-navy">{item.title}</p>
+                            <p className="text-xs text-muted-ink">
+                              {item.organisation_name} • Due{" "}
+                              {formatDateInTimezone(item.due_at, profile.timezone)}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            {item.isOverdue && (
+                              <Badge className="border-rose-300 bg-rose-50 text-rose-900">
+                                Overdue
+                              </Badge>
+                            )}
+                            <Badge variant="mist">{item.status}</Badge>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </CardContent>
+              </Card>
+
               {profile.role === "admin" && (
                 <Card className="border-border-soft bg-white">
                   <CardHeader className="flex flex-row items-center justify-between gap-2">
@@ -197,8 +255,8 @@ export default function PortalHomePage() {
               <Card
                 className={
                   profile.role === "admin"
-                    ? "border-border-soft bg-white"
-                    : "border-border-soft bg-white lg:col-span-2"
+                    ? "border-border-soft bg-white lg:col-span-2"
+                    : "border-border-soft bg-white"
                 }
               >
                 <CardHeader className="flex flex-row items-center justify-between gap-2">
