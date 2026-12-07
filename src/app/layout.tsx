@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type * as React from "react";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
+import { ChromeSwitcher } from "@/components/layout/chrome-switcher";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getSiteUrl, SITE_NAME } from "@/lib/site-config";
@@ -63,11 +64,9 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <SiteHeader />
-        <main id="main-content" className="flex-1">
+        <ChromeSwitcher header={<SiteHeader />} footer={<SiteFooter />}>
           {children}
-        </main>
-        <SiteFooter />
+        </ChromeSwitcher>
         {process.env.VERCEL === "1" && <Analytics />}
       </body>
     </html>
