@@ -9,6 +9,7 @@ import {
   CLIENT_DOCUMENTS_BUCKET,
   computeSha256Hex,
   MAX_DOCUMENT_BYTES,
+  resolveInitialDocumentScanStatus,
   SIGNED_DOWNLOAD_EXPIRY_SECONDS,
   validateUploadFile,
 } from "@/lib/portal/phase4-storage";
@@ -160,6 +161,7 @@ export async function uploadDocumentToVault(params: {
     fileName,
     mimeType,
     byteSize: fileBuffer.byteLength,
+    fileBuffer,
   });
   if (!fileCheck.ok) {
     throw new PortalActionError(fileCheck.error, 400);
@@ -247,7 +249,7 @@ export async function uploadDocumentToVault(params: {
       version: nextVersion,
       version_notes: versionNotes.trim(),
       checksum_sha256: sha256,
-      scan_status: "clean",
+      scan_status: resolveInitialDocumentScanStatus(),
       visibility: targetVisibility,
       uploaded_by: actor.id,
     })

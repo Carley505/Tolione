@@ -97,3 +97,32 @@ export function formatPortalRoleLabel(role: PortalRole): string {
       return "Client Member";
   }
 }
+
+const SAFE_HOST_HEADER_REGEX = /^[a-z0-9.-]+(?::\d{1,5})?$/i;
+
+/**
+ * Resolves the external request origin from proxy/Host headers so redirects inside
+ * Next.js standalone or proxied servers stay on the exact origin the browser requested
+ * (preventing localhost vs 127.0.0.1 mismatches under CSP `form-action 'self'`).
+ */
+export function resolveRequestOrigin(request: {
+  url: string;
+  headers: Pick<Headers, "get">;
+}): string {
+  const url = new URL(request.url);
+  const rawHost =
+    request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ||
+    request.headers.get("host")?.split(",")[0]?.trim();
+
+  if (!rawHost || !SAFE_HOST_HEADER_REGEX.test(rawHost)) {
+    return url.origin;
+  }
+
+  const rawProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+  const proto =
+    rawProto === "http" || rawProto === "https"
+      ? `${rawProto}:`
+      : url.protocol || "https:";
+
+  return `${proto}//${rawHost}`;
+}

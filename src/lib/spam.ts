@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { getSupabaseServiceClient } from "@/lib/supabase/server";
 
 const MIN_SUBMIT_DELAY_MS = 1500;
 const MAX_TOKEN_AGE_MS = 1000 * 60 * 60 * 12; // 12 hours
@@ -114,4 +115,78 @@ export function checkRateLimit(
 
 export function resetRateLimitStore(): void {
   rateBuckets.clear();
+}
+
+function hasSupabaseServiceEnv(): boolean {
+  const url = process.env.SUPABASE_URL?.trim();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  return Boolean(
+    url &&
+      key &&
+      !url.includes("your-project-ref") &&
+      !key.includes("your-supabase-service-role-key")
+  );
+}
+
+/**
+ * Serverless-durable sliding-window rate limiter backed by `public.api_rate_limits`
+ * (service_role only), gracefully falling back to local memory for unit tests or offline dev.
+ */
+export async function checkDurableRateLimit(
+  key: string,
+  options: { maxRequests?: number; windowMs?: number; nowMs?: number } = {}
+): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  const maxRequests = options.maxRequests ?? 5;
+  const windowMs = options.windowMs ?? 10 * 60 * 1000;
+
+  if (options.nowMs !== undefined || !hasSupabaseServiceEnv()) {
+    return checkRateLimit(key, options);
+  }
+
+  try {
+    const nowMs = Date.now();
+    const serviceClient = getSupabaseServiceClient();
+    const { data: existing, error: readErr } = await serviceClient
+      .from("api_rate_limits")
+      .select("hit_timestamps")
+      .eq("bucket_key", key)
+      .maybeSingle();
+
+    if (readErr) {
+      return checkRateLimit(key, { maxRequests, windowMs, nowMs });
+    }
+
+    const rawTimestamps = Array.isArray(existing?.hit_timestamps)
+      ? existing.hit_timestamps.map(Number).filter((ts) => Number.isFinite(ts))
+      : [];
+    const recent = rawTimestamps.filter((ts) => nowMs - ts < windowMs);
+
+    if (recent.length >= maxRequests) {
+      const oldest = recent[0] ?? nowMs;
+      const retryAfterMs = Math.max(1000, windowMs - (nowMs - oldest));
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.ceil(retryAfterMs / 1000),
+      };
+    }
+
+    recent.push(nowMs);
+    const { error: upsertErr } = await serviceClient
+      .from("api_rate_limits")
+      .upsert(
+        {
+          bucket_key: key,
+          hit_timestamps: recent,
+        },
+        { onConflict: "bucket_key" }
+      );
+
+    if (upsertErr) {
+      return checkRateLimit(key, { maxRequests, windowMs, nowMs });
+    }
+
+    return { allowed: true, retryAfterSeconds: 0 };
+  } catch {
+    return checkRateLimit(key, options);
+  }
 }

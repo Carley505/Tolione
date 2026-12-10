@@ -6,12 +6,14 @@ import {
 } from "@/lib/auth/portal";
 import {
   PORTAL_LAST_ACTIVITY_COOKIE,
+  resolveRequestOrigin,
   sanitizePortalRedirectPath,
 } from "@/lib/auth/session-rules";
 import { createPortalServerClient } from "@/lib/supabase/ssr";
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
+  const requestOrigin = resolveRequestOrigin(request);
   const code = requestUrl.searchParams.get("code")?.trim();
   const safeNext = sanitizePortalRedirectPath(
     requestUrl.searchParams.get("next"),
@@ -20,7 +22,7 @@ export async function GET(request: NextRequest) {
 
   if (!code) {
     return NextResponse.redirect(
-      new URL("/portal/login?reason=invalid_link", requestUrl.origin)
+      new URL("/portal/login?reason=invalid_link", requestOrigin)
     );
   }
 
@@ -29,7 +31,7 @@ export async function GET(request: NextRequest) {
 
   if (error || !data?.user) {
     return NextResponse.redirect(
-      new URL("/portal/login?reason=expired_link", requestUrl.origin)
+      new URL("/portal/login?reason=expired_link", requestOrigin)
     );
   }
 
@@ -50,7 +52,7 @@ export async function GET(request: NextRequest) {
       ipAddress: clientIp,
     });
     return NextResponse.redirect(
-      new URL("/portal/login?reason=account_inactive", requestUrl.origin)
+      new URL("/portal/login?reason=account_inactive", requestOrigin)
     );
   }
 
@@ -65,7 +67,7 @@ export async function GET(request: NextRequest) {
   });
 
   const redirectResponse = NextResponse.redirect(
-    new URL(safeNext, requestUrl.origin)
+    new URL(safeNext, requestOrigin)
   );
   redirectResponse.cookies.set(PORTAL_LAST_ACTIVITY_COOKIE, String(Date.now()), {
     httpOnly: true,

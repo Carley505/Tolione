@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Download, Search, ShieldCheck } from "lucide-react";
+import { Download, Search, ShieldAlert, ShieldCheck, UserCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -16,15 +16,44 @@ import { Select } from "@/components/ui/select";
 import { formatDateInTimezone } from "@/lib/formatters";
 import type { PortalGovernanceSummary } from "@/lib/portal/phase4-queries";
 
+export interface GovernancePrivacyDirectory {
+  organisations: Array<{ id: string; name: string }>;
+  leads: Array<{ id: string; label: string }>;
+  applications: Array<{ id: string; label: string }>;
+}
+
 interface GovernanceHubProps {
   summary: PortalGovernanceSummary;
   viewerTimezone: string;
+  privacyDirectory: GovernancePrivacyDirectory;
 }
 
-export function GovernanceHub({ summary, viewerTimezone }: GovernanceHubProps) {
+export function GovernanceHub({
+  summary,
+  viewerTimezone,
+  privacyDirectory,
+}: GovernanceHubProps) {
   const [actionQuery, setActionQuery] = React.useState("");
   const [entityTypeFilter, setEntityTypeFilter] = React.useState("all");
   const [showAllLogs, setShowAllLogs] = React.useState(false);
+
+  // DSAR Export state
+  const [dsarEmail, setDsarEmail] = React.useState("");
+  const [dsarOrgId, setDsarOrgId] = React.useState("");
+  const [dsarBusy, setDsarBusy] = React.useState(false);
+  const [privacyError, setPrivacyError] = React.useState<string | null>(null);
+  const [privacyNotice, setPrivacyNotice] = React.useState<string | null>(null);
+
+  // Privacy Erasure state
+  const [leadsList, setLeadsList] = React.useState(privacyDirectory.leads);
+  const [appsList, setAppsList] = React.useState(privacyDirectory.applications);
+  const [erasureType, setErasureType] = React.useState<"lead" | "contractor_application">("lead");
+  const [erasureTargetId, setErasureTargetId] = React.useState(
+    privacyDirectory.leads[0]?.id ?? ""
+  );
+  const [erasureReason, setErasureReason] = React.useState("");
+  const [confirmErasure, setConfirmErasure] = React.useState(false);
+  const [erasureBusy, setErasureBusy] = React.useState(false);
 
   const { metrics, auditEntries } = summary;
 
@@ -47,6 +76,97 @@ export function GovernanceHub({ summary, viewerTimezone }: GovernanceHubProps) {
   });
 
   const visibleLogs = showAllLogs ? filteredLogs : filteredLogs.slice(0, 25);
+
+  const activeErasureOptions = erasureType === "lead" ? leadsList : appsList;
+
+  async function handleDsarExport(e: React.FormEvent) {
+    e.preventDefault();
+    setPrivacyError(null);
+    setPrivacyNotice(null);
+
+    if (!dsarEmail.trim() && !dsarOrgId) {
+      setPrivacyError("Enter a data subject email or select a client organisation to export.");
+      return;
+    }
+
+    setDsarBusy(true);
+    try {
+      const qs = new URLSearchParams();
+      if (dsarEmail.trim()) qs.set("email", dsarEmail.trim());
+      if (dsarOrgId) qs.set("organisationId", dsarOrgId);
+      const res = await fetch(`/api/portal/governance/privacy/export?${qs.toString()}`, {
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        setPrivacyError(body?.error || "Failed generating DSAR privacy export.");
+        return;
+      }
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `tolione-privacy-export-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setPrivacyNotice("Downloaded signed-in DSAR privacy export JSON bundle.");
+    } catch {
+      setPrivacyError("Network error downloading DSAR export bundle.");
+    } finally {
+      setDsarBusy(false);
+    }
+  }
+
+  async function handleErasureSubmit() {
+    setPrivacyError(null);
+    setPrivacyNotice(null);
+    if (!erasureTargetId || erasureReason.trim().length < 4) {
+      setPrivacyError("Select a record and enter a documented privacy reason (min 4 chars).");
+      setConfirmErasure(false);
+      return;
+    }
+
+    setErasureBusy(true);
+    try {
+      const res = await fetch("/api/portal/governance/privacy/erasure", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targetType: erasureType,
+          targetId: erasureTargetId,
+          reason: erasureReason.trim(),
+        }),
+      });
+      const data = (await res.json()) as { error?: string; id?: string };
+      if (!res.ok) {
+        setPrivacyError(data.error || "Failed executing PII erasure.");
+        return;
+      }
+
+      if (erasureType === "lead") {
+        const next = leadsList.filter((item) => item.id !== erasureTargetId);
+        setLeadsList(next);
+        setErasureTargetId(next[0]?.id ?? "");
+      } else {
+        const next = appsList.filter((item) => item.id !== erasureTargetId);
+        setAppsList(next);
+        setErasureTargetId(next[0]?.id ?? "");
+      }
+
+      setErasureReason("");
+      setConfirmErasure(false);
+      setPrivacyNotice(
+        `Erased PII on ${erasureType === "lead" ? "lead enquiry" : "contractor application"} ${erasureTargetId.slice(0, 8)} and wrote an immutable audit entry.`
+      );
+    } catch {
+      setPrivacyError("Network error completing PII erasure.");
+    } finally {
+      setErasureBusy(false);
+    }
+  }
 
   const exportParams = new URLSearchParams();
   if (actionQuery.trim()) exportParams.set("action", actionQuery.trim());
@@ -150,6 +270,176 @@ export function GovernanceHub({ summary, viewerTimezone }: GovernanceHubProps) {
               No payment card, bank account, or national ID numbers stored; every audit export and
               file download is logged immutably.
             </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="border-border-soft bg-white">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <UserCheck className="h-5 w-5 text-blue-strong" aria-hidden="true" />
+            Data Subject Privacy Requests (DSAR Export &amp; Redaction)
+          </CardTitle>
+          <CardDescription>
+            Export portable JSON records for a person or client organisation, or permanently redact
+            public form PII (Kenya DPA 2019 &amp; PIPEDA).
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {privacyError && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
+            >
+              {privacyError}
+            </div>
+          )}
+          {privacyNotice && (
+            <div
+              role="status"
+              className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950"
+            >
+              {privacyNotice}
+            </div>
+          )}
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <form
+              onSubmit={handleDsarExport}
+              className="space-y-3 rounded-xl border border-border-soft bg-mist/40 p-4"
+            >
+              <h3 className="text-sm font-semibold text-navy">
+                1. Data Subject Access Export (JSON)
+              </h3>
+              <div className="space-y-1.5">
+                <label htmlFor="dsar-email" className="text-xs font-semibold text-navy">
+                  Subject Email (matches profiles, contacts, leads, applications)
+                </label>
+                <Input
+                  id="dsar-email"
+                  type="email"
+                  placeholder="person@organization.org"
+                  value={dsarEmail}
+                  onChange={(e) => setDsarEmail(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="dsar-org" className="text-xs font-semibold text-navy">
+                  Optional Client Organisation
+                </label>
+                <Select
+                  id="dsar-org"
+                  value={dsarOrgId}
+                  onChange={(e) => setDsarOrgId(e.target.value)}
+                >
+                  <option value="">None (search by email only)</option>
+                  {privacyDirectory.organisations.map((org) => (
+                    <option key={org.id} value={org.id}>
+                      {org.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <Button type="submit" variant="secondary" size="sm" disabled={dsarBusy}>
+                <Download className="h-4 w-4" aria-hidden="true" />
+                {dsarBusy ? "Preparing JSON..." : "Download DSAR Bundle"}
+              </Button>
+            </form>
+
+            <div className="space-y-3 rounded-xl border border-border-soft bg-mist/40 p-4">
+              <h3 className="flex items-center gap-1.5 text-sm font-semibold text-navy">
+                <ShieldAlert className="h-4 w-4 text-amber-800" aria-hidden="true" />
+                2. Public Submission PII Erasure
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <label htmlFor="erasure-type" className="text-xs font-semibold text-navy">
+                    Submission Type
+                  </label>
+                  <Select
+                    id="erasure-type"
+                    value={erasureType}
+                    onChange={(e) => {
+                      const nextType = e.target.value as "lead" | "contractor_application";
+                      setErasureType(nextType);
+                      setConfirmErasure(false);
+                      setErasureTargetId(
+                        (nextType === "lead" ? leadsList[0]?.id : appsList[0]?.id) ?? ""
+                      );
+                    }}
+                  >
+                    <option value="lead">Discovery Lead Enquiry</option>
+                    <option value="contractor_application">Contractor Application</option>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="erasure-record" className="text-xs font-semibold text-navy">
+                    Record to Redact
+                  </label>
+                  <Select
+                    id="erasure-record"
+                    value={erasureTargetId}
+                    onChange={(e) => {
+                      setErasureTargetId(e.target.value);
+                      setConfirmErasure(false);
+                    }}
+                  >
+                    {activeErasureOptions.length === 0 ? (
+                      <option value="">No unredacted records</option>
+                    ) : (
+                      activeErasureOptions.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.label}
+                        </option>
+                      ))
+                    )}
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="erasure-reason" className="text-xs font-semibold text-navy">
+                  Audit Justification
+                </label>
+                <Input
+                  id="erasure-reason"
+                  placeholder="Verified requestor email asking to delete enquiry data"
+                  value={erasureReason}
+                  onChange={(e) => setErasureReason(e.target.value)}
+                />
+              </div>
+              {confirmErasure ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={erasureBusy}
+                    onClick={handleErasureSubmit}
+                    className="bg-red-800 text-white hover:bg-red-900"
+                  >
+                    {erasureBusy ? "Erasing..." : "Confirm Permanent Redaction"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={erasureBusy}
+                    onClick={() => setConfirmErasure(false)}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={!erasureTargetId || erasureReason.trim().length < 4}
+                  onClick={() => setConfirmErasure(true)}
+                >
+                  Erase Submission PII
+                </Button>
+              )}
+            </div>
           </div>
         </CardContent>
       </Card>

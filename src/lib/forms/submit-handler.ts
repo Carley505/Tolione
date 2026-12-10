@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { z } from "zod";
 import type { EmailDeliveryResult } from "@/lib/email/resend";
-import { checkRateLimit, verifyFormSubmissionGuard } from "@/lib/spam";
+import { checkDurableRateLimit, verifyFormSubmissionGuard } from "@/lib/spam";
 import { PersistenceConfigError } from "@/lib/supabase/server";
 
 export interface PublicFormBase {
@@ -37,7 +37,7 @@ export async function handlePublicFormSubmission<T extends PublicFormBase>({
   nowMs,
 }: HandleSubmissionOptions<T>): Promise<NextResponse> {
   const clientIp = extractClientIp(request.headers);
-  const rateCheck = checkRateLimit(`${rateLimitPrefix}:${clientIp}`, {
+  const rateCheck = await checkDurableRateLimit(`${rateLimitPrefix}:${clientIp}`, {
     nowMs,
   });
 

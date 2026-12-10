@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  enforcePortalRateLimit,
   getRequestAuditMeta,
   isValidUuid,
   mapPortalErrorResponse,
@@ -24,6 +25,14 @@ export async function GET(request: NextRequest) {
 
   try {
     const { ipAddress } = getRequestAuditMeta(request);
+    const rateLimited = await enforcePortalRateLimit({
+      prefix: "time_export",
+      actorId: auth.context.profile.id,
+      ipAddress,
+      maxRequests: 25,
+    });
+    if (rateLimited) return rateLimited;
+
     const csv = await exportTimeEntriesCsv({
       supabase: auth.context.supabase,
       actor: { id: auth.context.profile.id, role: auth.context.profile.role },

@@ -118,6 +118,11 @@ const PORTAL_NAV_ITEMS: PortalNavItem[] = [
     roles: ["admin"],
   },
   {
+    href: "/portal/settings",
+    label: "Settings",
+    roles: ["admin"],
+  },
+  {
     href: "/portal/profile",
     label: "Profile & Onboarding",
     roles: ["contractor"],

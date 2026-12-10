@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth/portal";
 import {
   PORTAL_LAST_ACTIVITY_COOKIE,
+  resolveRequestOrigin,
   sanitizePortalRedirectPath,
 } from "@/lib/auth/session-rules";
 import { createPortalServerClient } from "@/lib/supabase/ssr";
@@ -21,6 +22,7 @@ const ALLOWED_EMAIL_OTP_TYPES = new Set<EmailOtpType>([
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
+  const requestOrigin = resolveRequestOrigin(request);
   const tokenHash = requestUrl.searchParams.get("token_hash")?.trim();
   const typeParam = requestUrl.searchParams.get("type")?.trim() as
     | EmailOtpType
@@ -37,7 +39,7 @@ export async function GET(request: NextRequest) {
 
   if (!tokenHash || !typeParam || !ALLOWED_EMAIL_OTP_TYPES.has(typeParam)) {
     return NextResponse.redirect(
-      new URL("/portal/login?reason=invalid_link", requestUrl.origin)
+      new URL("/portal/login?reason=invalid_link", requestOrigin)
     );
   }
 
@@ -49,7 +51,7 @@ export async function GET(request: NextRequest) {
 
   if (error || !data?.user) {
     return NextResponse.redirect(
-      new URL("/portal/login?reason=expired_link", requestUrl.origin)
+      new URL("/portal/login?reason=expired_link", requestOrigin)
     );
   }
 
@@ -70,7 +72,7 @@ export async function GET(request: NextRequest) {
       ipAddress: clientIp,
     });
     return NextResponse.redirect(
-      new URL("/portal/login?reason=account_inactive", requestUrl.origin)
+      new URL("/portal/login?reason=account_inactive", requestOrigin)
     );
   }
 
@@ -85,7 +87,7 @@ export async function GET(request: NextRequest) {
   });
 
   const redirectResponse = NextResponse.redirect(
-    new URL(safeNext, requestUrl.origin)
+    new URL(safeNext, requestOrigin)
   );
   redirectResponse.cookies.set(PORTAL_LAST_ACTIVITY_COOKIE, String(Date.now()), {
     httpOnly: true,

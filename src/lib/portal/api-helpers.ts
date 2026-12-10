@@ -7,8 +7,9 @@ import {
   getPortalSessionContext,
   type PortalSessionState,
 } from "@/lib/auth/portal";
-import type { PortalRole } from "@/lib/auth/session-rules";
+import { resolveRequestOrigin, type PortalRole } from "@/lib/auth/session-rules";
 import { PortalActionError } from "@/lib/portal/phase3-errors";
+import { checkDurableRateLimit } from "@/lib/spam";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -110,9 +111,35 @@ export function mapPortalErrorResponse(err: unknown): NextResponse {
 }
 
 export function getRequestAuditMeta(request: NextRequest) {
-  const url = new URL(request.url);
   return {
-    origin: url.origin,
+    origin: resolveRequestOrigin(request),
     ipAddress: extractClientIp(request.headers),
   };
+}
+
+export async function enforcePortalRateLimit(params: {
+  prefix: string;
+  actorId: string;
+  ipAddress: string | null;
+  maxRequests?: number;
+  windowMs?: number;
+}): Promise<NextResponse | null> {
+  const bucketKey = `portal:${params.prefix}:${params.actorId}:${params.ipAddress ?? "unknown"}`;
+  const check = await checkDurableRateLimit(bucketKey, {
+    maxRequests: params.maxRequests ?? 30,
+    windowMs: params.windowMs ?? 10 * 60 * 1000,
+  });
+  if (check.allowed) return null;
+
+  return NextResponse.json(
+    {
+      error: "Rate limit exceeded for sensitive exports or downloads. Please wait and retry.",
+    },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(check.retryAfterSeconds),
+      },
+    }
+  );
 }

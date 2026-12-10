@@ -1,7 +1,7 @@
--- Tolione GS Fictional Portal Seed Script (Phase 2)
--- Uses strictly fictional organisations, contacts, and sample records.
+-- Tolione GS Fictional Portal Seed Script (Phases 2–6)
+-- Uses strictly fictional organisations, contacts, grants, tasks, and sample records.
 -- Auth accounts must be invited through Supabase Auth (never hardcoded credentials)
--- before attaching profiles, memberships, contractors, or assignments.
+-- before attaching profiles, memberships, contractors, assignments, time_entries, or payouts.
 
 insert into public.organisations (
   id, name, country, timezone, fiscal_year_end, services, status
@@ -176,3 +176,66 @@ values
     95000
   )
 on conflict (id) do nothing;
+
+-- Phase 4: Fictional Client Document Requests
+insert into public.document_requests (
+  id, organisation_id, title, instructions, status
+)
+values
+  (
+    '80000000-0000-4000-8000-000000000001',
+    '10000000-0000-4000-8000-000000000001',
+    'Upload Signed Annual Board Financial Policy',
+    'Fictional onboarding request: upload PDF signed by the Board Treasurer.',
+    'open'
+  ),
+  (
+    '80000000-0000-4000-8000-000000000002',
+    '10000000-0000-4000-8000-000000000002',
+    'Upload Q4 Donor Program Attendance Summary',
+    'Fictional grant-readiness evidence request for East Africa Health Equity proposal.',
+    'open'
+  )
+on conflict (id) do nothing;
+
+-- Phase 5: Fictional Grant Claim & Source Evidence
+insert into public.grant_evidence (
+  id, grant_id, organisation_id, claim_text, source_reference
+)
+values
+  (
+    '90000000-0000-4000-8000-000000000001',
+    '50000000-0000-4000-8000-000000000001',
+    '10000000-0000-4000-8000-000000000001',
+    'Fictional sample claim: Youth hub served 140 after-school participants across 2025.',
+    'FY2025 Program Register Table B (Fictional)'
+  )
+on conflict (id) do nothing;
+
+-- Phase 6: Fictional Draft CMS Resource Post (remains unpublished draft on /portal/settings)
+insert into public.posts (
+  id,
+  slug,
+  title,
+  summary,
+  category,
+  kind,
+  reading_time,
+  guide_document_note,
+  body_markdown,
+  published
+)
+values
+  (
+    '70000000-0000-4000-8000-000000000099',
+    'fictional-audit-prep-binder-draft',
+    'Draft Template: Annual Audit Preparation Checklist',
+    'Unpublished sample draft showing how Tolione GS staff prepare audit-ready nonprofit folders in the Resources CMS.',
+    'Governance',
+    'Guide',
+    '5 min read',
+    '[ADD DOWNLOADABLE GUIDE PDF: AUDIT PREP CHECKLIST]',
+    E'## Pre-audit binder structure\n\nThis draft template demonstrates editing and publishing workflow inside /portal/settings without exposing unfinished copy on the public /resources page.',
+    false
+  )
+on conflict (slug) do nothing;

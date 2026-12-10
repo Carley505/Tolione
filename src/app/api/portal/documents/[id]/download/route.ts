@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  enforcePortalRateLimit,
   getRequestAuditMeta,
   isValidUuid,
   mapPortalErrorResponse,
@@ -21,6 +22,14 @@ export async function GET(
 
   try {
     const { ipAddress } = getRequestAuditMeta(request);
+    const rateLimited = await enforcePortalRateLimit({
+      prefix: "doc_download",
+      actorId: auth.context.profile.id,
+      ipAddress,
+      maxRequests: 40,
+    });
+    if (rateLimited) return rateLimited;
+
     const result = await generateSignedDocumentDownloadUrl({
       supabase: auth.context.supabase,
       actor: { id: auth.context.profile.id, role: auth.context.profile.role },

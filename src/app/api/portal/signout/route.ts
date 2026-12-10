@@ -4,11 +4,15 @@ import {
   getPortalSessionContext,
   recordAuditEvent,
 } from "@/lib/auth/portal";
-import { PORTAL_LAST_ACTIVITY_COOKIE } from "@/lib/auth/session-rules";
+import {
+  PORTAL_LAST_ACTIVITY_COOKIE,
+  resolveRequestOrigin,
+} from "@/lib/auth/session-rules";
 import { createPortalServerClient } from "@/lib/supabase/ssr";
 
 export async function POST(request: NextRequest) {
   const requestUrl = new URL(request.url);
+  const requestOrigin = resolveRequestOrigin(request);
   const reason = requestUrl.searchParams.get("reason")?.trim();
   const isIdleTimeout = reason === "idle_timeout";
 
@@ -38,7 +42,7 @@ export async function POST(request: NextRequest) {
 
   const response = expectsJson
     ? NextResponse.json({ ok: true, redirectTo: targetPath })
-    : NextResponse.redirect(new URL(targetPath, requestUrl.origin), 303);
+    : NextResponse.redirect(new URL(targetPath, requestOrigin), 303);
 
   response.cookies.delete({
     name: PORTAL_LAST_ACTIVITY_COOKIE,

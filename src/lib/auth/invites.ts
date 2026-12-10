@@ -13,7 +13,7 @@ export class InviteConflictError extends Error {
 export interface ProvisionPortalInviteInput {
   email: string;
   fullName: string;
-  role: Extract<PortalRole, "client" | "contractor" | "staff">;
+  role: PortalRole;
   timezone: string;
   organisationName?: string;
   origin?: string;

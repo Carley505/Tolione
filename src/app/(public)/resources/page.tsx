@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { MotifBackdrop } from "@/components/brand/motif";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
 import { ResourceBrowser } from "@/components/resources/resource-browser";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import { Badge } from "@/components/ui/badge";
-import { getAllResources } from "@/lib/resources";
+import { getPublishedResources } from "@/lib/resources";
 
 export const metadata: Metadata = {
   title: "Resources",
@@ -12,9 +13,12 @@ export const metadata: Metadata = {
     "Practical guides and articles on nonprofit grant readiness, restricted fund bookkeeping, and board reporting.",
 };
 
-export default function ResourcesPage() {
-  const resources = getAllResources();
+async function ResourcesCatalog() {
+  const resources = await getPublishedResources();
+  return <ResourceBrowser items={resources} />;
+}
 
+export default function ResourcesPage() {
   return (
     <>
       <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-24">
@@ -36,7 +40,13 @@ export default function ResourcesPage() {
 
       <section className="bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <ResourceBrowser items={resources} />
+          <Suspense
+            fallback={
+              <p className="py-8 text-sm text-muted-ink">Loading guides and articles...</p>
+            }
+          >
+            <ResourcesCatalog />
+          </Suspense>
 
           <div className="mt-12">
             <PlaceholderNotice

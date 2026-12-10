@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { cacheLife } from "next/cache";
-import { getAllResources } from "@/lib/resources";
+import { cacheLife, cacheTag } from "next/cache";
+import { getPublishedResources } from "@/lib/resources";
 import { getSiteUrl } from "@/lib/site-config";
 
 const STATIC_ROUTES = [
@@ -17,7 +17,8 @@ const STATIC_ROUTES = [
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
-  cacheLife("max");
+  cacheTag("resources");
+  cacheLife("minutes");
 
   const baseUrl = getSiteUrl();
   const lastModified = new Date();
@@ -29,7 +30,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route.priority,
   }));
 
-  const resourceEntries: MetadataRoute.Sitemap = getAllResources().map(
+  const resources = await getPublishedResources();
+  const resourceEntries: MetadataRoute.Sitemap = resources.map(
     (resource) => ({
       url: `${baseUrl}/resources/${resource.slug}`,
       lastModified,

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  enforcePortalRateLimit,
   getRequestAuditMeta,
   mapPortalErrorResponse,
   requireApiPortalSession,
@@ -13,6 +14,14 @@ export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   try {
     const { ipAddress } = getRequestAuditMeta(request);
+    const rateLimited = await enforcePortalRateLimit({
+      prefix: "audit_export",
+      actorId: auth.context.profile.id,
+      ipAddress,
+      maxRequests: 25,
+    });
+    if (rateLimited) return rateLimited;
+
     const csv = await exportAuditLogCsv({
       supabase: auth.context.supabase,
       actor: { id: auth.context.profile.id, role: auth.context.profile.role },
