@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { MotifBackdrop } from "@/components/brand/motif";
+import { MotifBackdrop, type MotifVariant } from "@/components/brand/motif";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,7 @@ interface CtaBannerProps {
   primaryHref?: string;
   secondaryLabel?: string;
   secondaryHref?: string;
+  motifVariant?: MotifVariant;
 }
 
 export function CtaBanner({
@@ -22,12 +23,14 @@ export function CtaBanner({
   primaryHref = "/contact",
   secondaryLabel = "Explore services",
   secondaryHref = "/services",
+  motifVariant = "motif-4",
 }: CtaBannerProps) {
   return (
     <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-20">
       <MotifBackdrop
         tone="dark"
-        className="absolute -right-20 -top-20 h-72 w-72 opacity-80"
+        variant={motifVariant}
+        className="absolute -right-12 -top-12 h-72 w-72 opacity-85"
       />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">

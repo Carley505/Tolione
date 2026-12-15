@@ -175,7 +175,8 @@ export default function HomePage() {
         />
         <MotifBackdrop
           tone="dark"
-          className="absolute -bottom-32 -left-24 h-64 w-64 opacity-40"
+          variant="motif-5"
+          className="absolute -bottom-24 -left-16 h-64 w-64 opacity-60 sm:h-72 sm:w-72"
         />
 
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -273,7 +274,8 @@ export default function HomePage() {
             >
               <MotifBackdrop
                 tone="dark"
-                className="absolute -bottom-8 -right-8 h-28 w-28 opacity-50"
+                variant="motif-6"
+                className="absolute -bottom-6 -right-6 h-28 w-28 opacity-90"
               />
               <div className="relative">
                 <p className="eyebrow-label text-cyan">Impact</p>
@@ -380,9 +382,14 @@ export default function HomePage() {
       {/* Results Strip */}
       <section
         aria-label="Tolione GS highlights"
-        className="border-y border-white/10 bg-navy py-14 text-white sm:py-16"
+        className="relative overflow-hidden border-y border-white/10 bg-navy py-14 text-white sm:py-16"
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <MotifBackdrop
+          tone="dark"
+          variant="motif-3"
+          className="absolute -right-14 top-1/2 h-64 w-64 -translate-y-1/2 opacity-70"
+        />
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <dl className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {RESULTS_HIGHLIGHTS.map((metric) => (
               <div
@@ -518,8 +525,13 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between gap-6 border-t border-border-soft bg-navy p-8 text-white sm:p-10 lg:col-span-4 lg:border-l lg:border-t-0">
-                <div>
+              <div className="relative flex flex-col justify-between gap-6 overflow-hidden border-t border-border-soft bg-navy p-8 text-white sm:p-10 lg:col-span-4 lg:border-l lg:border-t-0">
+                <MotifBackdrop
+                  tone="dark"
+                  variant="motif-2"
+                  className="absolute -bottom-10 -right-10 h-48 w-48 opacity-80"
+                />
+                <div className="relative">
                   <p className="eyebrow-label text-cyan">Featured partner</p>
                   <p className="mt-2 font-heading text-2xl font-bold text-white">
                     {FEATURED_CASE_STUDY.clientName}
@@ -528,7 +540,7 @@ export default function HomePage() {
                     Capron, Virginia, USA
                   </p>
                 </div>
-                <dl className="space-y-4 border-t border-white/15 pt-6 text-sm">
+                <dl className="relative space-y-4 border-t border-white/15 pt-6 text-sm">
                   <div>
                     <dt className="text-slate-300">Reach highlighted</dt>
                     <dd className="mt-1 font-heading text-2xl font-bold text-cyan tabular-nums">
