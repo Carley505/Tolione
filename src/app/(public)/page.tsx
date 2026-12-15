@@ -17,6 +17,7 @@ import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
 import { ClientLogo } from "@/components/clients/client-logo";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import { SectionHeading } from "@/components/sections/section-heading";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -392,7 +393,7 @@ export default function HomePage() {
                   {metric.label}
                 </dt>
                 <dd className="order-1 font-heading text-4xl font-bold tracking-tight text-white tabular-nums sm:text-5xl">
-                  {metric.value}
+                  <AnimatedCounter value={metric.value} />
                 </dd>
               </div>
             ))}
@@ -531,7 +532,7 @@ export default function HomePage() {
                   <div>
                     <dt className="text-slate-300">Reach highlighted</dt>
                     <dd className="mt-1 font-heading text-2xl font-bold text-cyan tabular-nums">
-                      1,300+ families
+                      <AnimatedCounter value="1,300+" /> families
                     </dd>
                   </div>
                   <div>
