@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GraduationCap, Layers, Users } from "lucide-react";
+import { CheckCircle2, GraduationCap, Layers, Users } from "lucide-react";
 import { MotifBackdrop } from "@/components/brand/motif";
 import { ContractorApplicationForm } from "@/components/forms/contractor-application-form";
 import { SectionHeading } from "@/components/sections/section-heading";
@@ -33,6 +33,19 @@ const TRAINING_PILLARS = [
   },
 ] as const;
 
+const ROLES_WE_HIRE_FOR = [
+  "Bookkeeping Associate",
+  "Grant Writing Associate",
+  "Finance & Grants Intern",
+] as const;
+
+const WHY_WORK_WITH_US = [
+  "Remote work with clients in the US, Canada, and Kenya",
+  "Hands-on training in QuickBooks Online, nonprofit fund accounting, and grant writing",
+  "Mentorship and senior review on every assignment",
+  "Work that makes a visible difference in communities",
+] as const;
+
 export default function CareersPage() {
   return (
     <>
@@ -43,11 +56,14 @@ export default function CareersPage() {
             Careers &amp; Mentoring
           </Badge>
           <h1 className="mt-5 max-w-3xl font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">
-            Grow your career in nonprofit finance and grants
+            Do meaningful finance work, from wherever you are
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Every Tolione GS team member is mentored, trained, and given a path
-            forward—combining disciplined client work with supportive review.
+            Tolione GS is growing, and we are looking for careful, curious
+            people who want to use their skills for organisations that feed
+            families, support young people, and protect water. We train and
+            mentor every team member, and every piece of work is reviewed before
+            it reaches a client.
           </p>
         </div>
       </section>
@@ -79,6 +95,49 @@ export default function CareersPage() {
                 </Card>
               );
             })}
+          </div>
+          <div className="mt-10 grid gap-6 lg:grid-cols-12">
+            <Card className="border-border-soft bg-mist/60 lg:col-span-7">
+              <CardHeader>
+                <CardTitle className="text-xl">Why work with us</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-3">
+                  {WHY_WORK_WITH_US.map((benefit) => (
+                    <li
+                      key={benefit}
+                      className="flex items-start gap-2.5 text-sm text-ink"
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-blue"
+                        aria-hidden="true"
+                      />
+                      <span>{benefit}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card className="lg:col-span-5">
+              <CardHeader>
+                <CardTitle className="text-xl">Roles we hire for</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex flex-wrap gap-2">
+                  {ROLES_WE_HIRE_FOR.map((role) => (
+                    <Badge key={role} variant="blue">
+                      {role}
+                    </Badge>
+                  ))}
+                </div>
+                <p className="text-sm leading-relaxed text-muted-ink">
+                  We have no open roles right now, but we always want to hear
+                  from strong bookkeepers and grant writers. Send us your
+                  details below and we will be in touch when a role opens.
+                </p>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>

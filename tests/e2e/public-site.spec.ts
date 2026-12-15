@@ -11,10 +11,12 @@ const PUBLIC_ROUTES = [
   "/",
   "/services",
   "/who-we-serve",
+  "/clients",
   "/about",
   "/careers",
   "/resources",
   "/resources/grant-readiness-before-you-write",
+  "/resources/how-to-build-your-first-grant-budget",
   "/contact",
   "/privacy",
   "/terms",
@@ -138,6 +140,7 @@ test.describe("Interactive public site flows", () => {
     await page.getByLabel(/organisation name/i).fill("Lakeview Community Care");
     await page.getByLabel(/work email/i).fill("amina@lakeview-example.org");
     await page.getByLabel(/country/i).fill("Kenya");
+    await page.getByLabel(/annual budget range/i).selectOption("100k_to_500k");
     await page
       .getByLabel(/what are your top priorities/i)
       .fill(
@@ -154,6 +157,7 @@ test.describe("Interactive public site flows", () => {
     ).toBeVisible();
     expect(wasCalled).toBe(true);
     expect(capturedPayload.organisationName).toBe("Lakeview Community Care");
+    expect(capturedPayload.annualBudgetRange).toBe("100k_to_500k");
     expect(capturedPayload.formToken).toBeTruthy();
   });
 

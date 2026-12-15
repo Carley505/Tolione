@@ -13,6 +13,17 @@ export const ORGANISATION_TYPE_OPTIONS = [
   { value: "other", label: "Other Mission-Driven Organisation" },
 ] as const;
 
+export const ANNUAL_BUDGET_OPTIONS = [
+  { value: "under_100k", label: "Under $100K" },
+  { value: "100k_to_500k", label: "$100K–$500K" },
+  { value: "over_500k", label: "Over $500K" },
+] as const;
+
+export function getAnnualBudgetLabel(value?: string): string | undefined {
+  if (!value) return undefined;
+  return ANNUAL_BUDGET_OPTIONS.find((option) => option.value === value)?.label;
+}
+
 export const CONTRACTOR_TRACK_OPTIONS = [
   { value: "grants", label: "Grant Research & Proposal Writing" },
   { value: "bookkeeping", label: "Bookkeeping & Fund Accounting" },
@@ -81,6 +92,10 @@ export const discoveryCallSchema = z.object({
     ["nonprofit", "emerging_nonprofit", "small_business", "other"],
     { message: "Please select your organisation type" }
   ),
+  annualBudgetRange: z
+    .enum(["under_100k", "100k_to_500k", "over_500k"])
+    .optional()
+    .or(z.literal("")),
   servicesInterested: z
     .array(z.enum(["books", "grants", "management"]))
     .min(1, "Please select at least one service area"),

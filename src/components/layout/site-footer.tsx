@@ -29,9 +29,9 @@ export function SiteFooter() {
               <BrandLogo surface="dark" />
             </Link>
             <p className="max-w-md text-sm leading-relaxed text-slate-300">
-              Tolione GS helps small and mid-sized nonprofits in North America and
-              East Africa secure funding, maintain accurate books, and strengthen
-              governance with one accountable partner.
+              {SITE_LEGAL_NAME} provides bookkeeping, grants, and management
+              support to nonprofits and growing businesses, delivered remotely
+              across North America and East Africa.
             </p>
             <p className="eyebrow-label text-cyan">{SITE_TAGLINE}</p>
           </div>
@@ -47,7 +47,7 @@ export function SiteFooter() {
                     href={item.href}
                     className="inline-flex min-h-8 items-center transition-colors hover:text-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan rounded"
                   >
-                    {item.label}
+                    {item.footerLabel}
                   </Link>
                 </li>
               ))}
@@ -77,10 +77,39 @@ export function SiteFooter() {
                 </Link>
               </li>
               {CONFIRMED_CONTACT.email && (
-                <li>Email: {CONFIRMED_CONTACT.email}</li>
+                <li>
+                  <a
+                    href={`mailto:${CONFIRMED_CONTACT.email}`}
+                    className="inline-flex min-h-8 items-center break-all transition-colors hover:text-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan rounded"
+                  >
+                    {CONFIRMED_CONTACT.email}
+                  </a>
+                </li>
               )}
               {CONFIRMED_CONTACT.phone && (
-                <li>Phone: {CONFIRMED_CONTACT.phone}</li>
+                <li className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <a
+                    href={`tel:${CONFIRMED_CONTACT.phone.replace(/\s+/g, "")}`}
+                    className="inline-flex min-h-8 items-center transition-colors hover:text-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan rounded"
+                  >
+                    {CONFIRMED_CONTACT.phone}
+                  </a>
+                  {CONFIRMED_CONTACT.whatsappHref && (
+                    <>
+                      <span aria-hidden="true" className="text-slate-500">
+                        &middot;
+                      </span>
+                      <a
+                        href={CONFIRMED_CONTACT.whatsappHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-8 items-center text-cyan hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan rounded"
+                      >
+                        WhatsApp
+                      </a>
+                    </>
+                  )}
+                </li>
               )}
               {CONFIRMED_CONTACT.officeLocation && (
                 <li>Location: {CONFIRMED_CONTACT.officeLocation}</li>

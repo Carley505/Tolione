@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  ANNUAL_BUDGET_OPTIONS,
   discoveryCallSchema,
   ORGANISATION_TYPE_OPTIONS,
   SERVICE_INTEREST_OPTIONS,
@@ -45,6 +46,7 @@ export function DiscoveryCallForm() {
       country: "",
       timezone: "",
       organisationType: "nonprofit",
+      annualBudgetRange: "",
       servicesInterested: ["books"],
       message: "",
       consentAccepted: undefined as unknown as true,
@@ -97,8 +99,8 @@ export function DiscoveryCallForm() {
         type: "success",
         referenceId: body.id,
         message: body.emailSent
-          ? "Thank you. Your discovery-call request has been recorded and a confirmation email has been sent."
-          : "Thank you. Your discovery-call request has been recorded. Our team will review your details and follow up.",
+          ? "Thank you. We have received your message and sent a confirmation email. We aim to reply within one business day."
+          : "Thank you. We have received your message and aim to reply within one business day.",
       });
       reset();
       void refreshToken();
@@ -242,7 +244,7 @@ export function DiscoveryCallForm() {
         </FormField>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2">
         <FormField
           id="country"
           label="Country"
@@ -272,7 +274,9 @@ export function DiscoveryCallForm() {
             {...register("timezone")}
           />
         </FormField>
+      </div>
 
+      <div className="grid gap-5 sm:grid-cols-2">
         <FormField
           id="organisationType"
           label="Organisation type"
@@ -288,6 +292,28 @@ export function DiscoveryCallForm() {
             {...register("organisationType")}
           >
             {ORGANISATION_TYPE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+
+        <FormField
+          id="annualBudgetRange"
+          label="Annual budget range (optional)"
+          error={errors.annualBudgetRange?.message}
+        >
+          <Select
+            id="annualBudgetRange"
+            aria-invalid={Boolean(errors.annualBudgetRange)}
+            aria-describedby={
+              errors.annualBudgetRange ? "annualBudgetRange-error" : undefined
+            }
+            {...register("annualBudgetRange")}
+          >
+            <option value="">Prefer not to say / not sure</option>
+            {ANNUAL_BUDGET_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>

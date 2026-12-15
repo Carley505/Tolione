@@ -118,6 +118,53 @@ export const RESOURCES: ResourceItem[] = [
       },
     ],
   },
+  {
+    slug: "how-to-build-your-first-grant-budget",
+    title: "How to Build Your First Grant Budget (and the Budget Narrative That Goes With It)",
+    summary:
+      "Funders read your budget as closely as your story. Learn how to price your program, include fair staff and admin costs, and explain every line clearly.",
+    category: "Grants",
+    kind: "Guide",
+    readingTime: "6 min read",
+    publishedLabel: "Guide Preview",
+    isDraftResource: false,
+    downloadPlaceholderLabel: "[ADD FREE GRANT BUDGET TEMPLATE (EXCEL)]",
+    sections: [
+      {
+        heading: "Start from activities, not amounts",
+        paragraphs: [
+          "Strong grant budgets mirror the activities described in your proposal narrative. Before filling out a spreadsheet, list every deliverable, workshop, distribution, or service unit promised—then price the actual inputs required to deliver it.",
+        ],
+        bullets: [
+          "Link every cost line directly to a funded activity or objective.",
+          "Sanity-check quantities, unit costs, and delivery timelines against real vendor quotes.",
+          "Keep assumptions consistent across your narrative, workplan, and budget sheet.",
+        ],
+      },
+      {
+        heading: "Personnel, level of effort, and direct vs. administrative costs",
+        paragraphs: [
+          "Under-budgeting staff time or overhead leaves your organisation absorbing unfunded costs mid-grant. Allocate salaries using realistic level-of-effort percentages, and separate direct program delivery costs from shared administrative costs according to the funder's rules.",
+        ],
+        bullets: [
+          "Document role, annual salary or hourly rate, percentage of time allocated, and fringe benefits.",
+          "Distinguish direct program expenses (supplies, travel, stipends) from indirect or administrative costs.",
+          "Track any in-kind donations or matching contributions clearly if the funder requests cost-share.",
+        ],
+      },
+      {
+        heading: "Writing the budget narrative and checking funder limits",
+        paragraphs: [
+          "A clear budget narrative answers how each number was calculated before a reviewer has to guess. Always verify caps on administrative rates, equipment purchases, or unallowable expenses prior to submission.",
+        ],
+        bullets: [
+          "Show simple math for every major line (for example, 12 monthly distributions x supplies per event).",
+          "Flag partial funding sources so reviewers see how the full program stays sustainable.",
+          "Double-check arithmetic, totals, and funder-imposed percentage caps against the RFP guidelines.",
+        ],
+      },
+    ],
+  },
 ];
 
 export function parseMarkdownToResourceSections(

@@ -1,15 +1,23 @@
 import { sendDiscoveryCallEmails } from "@/lib/email/resend";
 import { handlePublicFormSubmission } from "@/lib/forms/submit-handler";
 import { saveLeadRecord } from "@/lib/supabase/server";
-import { discoveryCallSchema } from "@/lib/validations/forms";
+import {
+  discoveryCallSchema,
+  getAnnualBudgetLabel,
+} from "@/lib/validations/forms";
 
 export async function POST(request: Request) {
   return handlePublicFormSubmission({
     request,
     rateLimitPrefix: "leads",
     schema: discoveryCallSchema,
-    persist: (parsed) =>
-      saveLeadRecord({
+    persist: (parsed) => {
+      const budgetLabel = getAnnualBudgetLabel(parsed.annualBudgetRange);
+      const formattedMessage = budgetLabel
+        ? `Annual budget range: ${budgetLabel}\n\n${parsed.message}`
+        : parsed.message;
+
+      return saveLeadRecord({
         organisation_name: parsed.organisationName,
         contact_name: parsed.contactName,
         email: parsed.email,
@@ -18,10 +26,11 @@ export async function POST(request: Request) {
         timezone: parsed.timezone || null,
         organisation_type: parsed.organisationType,
         services_interested: parsed.servicesInterested,
-        message: parsed.message,
+        message: formattedMessage,
         stage: "new",
         source: "website_contact",
-      }),
+      });
+    },
     sendEmail: (parsed, recordId) =>
       sendDiscoveryCallEmails({
         leadId: recordId,
@@ -32,6 +41,7 @@ export async function POST(request: Request) {
         country: parsed.country,
         timezone: parsed.timezone || undefined,
         organisationType: parsed.organisationType,
+        annualBudgetRange: getAnnualBudgetLabel(parsed.annualBudgetRange),
         servicesInterested: parsed.servicesInterested,
         message: parsed.message,
       }),

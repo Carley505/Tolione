@@ -31,9 +31,8 @@ export default function ResourcesPage() {
             Plain-language guides on grants, books, and governance
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Practical checklists and articles designed for community nonprofit
-            leaders and teams. Downloadable guides and additional articles will
-            expand through our portal in upcoming phases.
+            Practical guides and templates for nonprofit leaders who manage
+            money, grants, and boards with small teams.
           </p>
         </div>
       </section>
@@ -50,8 +49,8 @@ export default function ResourcesPage() {
 
           <div className="mt-12">
             <PlaceholderNotice
-              label="[ADD DOWNLOADABLE GUIDE PDFS]"
-              description="Attach approved PDF checklists and templates when ready; dynamic admin publishing connects in the portal rollout."
+              label="[ADD FREE GRANT BUDGET TEMPLATE (EXCEL) & GUIDE PDFS]"
+              description="Attach the ready-to-use Excel grant budget template and approved PDF checklists when ready. Gated email delivery requires a subscriber table, email template, and unsubscribe workflow."
             />
           </div>
         </div>

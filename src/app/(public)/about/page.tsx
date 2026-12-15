@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
-import { Compass, Eye, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Compass, Eye, ShieldCheck, Users } from "lucide-react";
 import { MotifBackdrop } from "@/components/brand/motif";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CONFIRMED_TEAM, shouldShowPlaceholders } from "@/lib/site-config";
+import {
+  ACTIVE_TEAM_ROLES,
+  CONFIRMED_TEAM,
+  SITE_LEGAL_NAME,
+  SITE_TAGLINE,
+} from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "About",
@@ -52,21 +58,53 @@ export default function AboutPage() {
             About Tolione GS
           </Badge>
           <h1 className="mt-5 max-w-3xl font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">
-            Calm, accurate back-office support built for lasting mission impact
+            The back office behind mission-driven organisations
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Tolione GS brings bookkeeping, grant support, and practical management
-            guidance together under one roof—building both client capacity and
-            trained talent across North America and East Africa.
+            Tolione GS brings bookkeeping, grant support, and practical
+            management guidance together under one roof—building both client
+            capacity and trained talent across North America and East Africa.
           </p>
+          <p className="eyebrow-label mt-6 text-cyan">{SITE_TAGLINE}</p>
+        </div>
+      </section>
+
+      {/* Our Story */}
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Our Story"
+            title="Built for the teams doing essential work with lean resources"
+          />
+          <div className="mt-6 space-y-4 text-base leading-relaxed text-ink">
+            <p>
+              {SITE_LEGAL_NAME} began with a simple observation: the
+              organisations doing some of the most important work in their
+              communities often have the least support behind them. Food
+              pantries, youth programs, and water projects run on a few
+              committed people who are also expected to keep the books, chase
+              grant deadlines, and report to boards and funders.
+            </p>
+            <p>
+              Tolione GS brings those pieces together under one roof, with
+              bookkeeping, grants, and management support from a team that knows
+              how nonprofits are funded and held accountable.
+            </p>
+          </div>
+          <div className="mt-8 rounded-xl border border-border-soft bg-mist/70 px-5 py-4 text-sm text-muted-ink">
+            <strong className="font-semibold text-navy">The firm:</strong>{" "}
+            {SITE_LEGAL_NAME} is a registered company providing grants,
+            bookkeeping, and management consultancy services, delivered remotely
+            to clients in North America and East Africa.
+          </div>
         </div>
       </section>
 
       {/* Mission & Vision */}
-      <section className="bg-white py-16 sm:py-24">
+      <section className="bg-mist py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-2">
-            <Card className="h-full border-border-soft bg-mist/60">
+            <Card className="h-full">
               <CardHeader>
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue/10 text-blue-strong">
                   <Compass className="h-5 w-5" aria-hidden="true" />
@@ -76,15 +114,14 @@ export default function AboutPage() {
               </CardHeader>
               <CardContent>
                 <p className="text-base leading-relaxed text-ink">
-                  To help mission-driven organisations and growing businesses
-                  secure funding and manage their money with confidence, through
-                  accurate books, strong grant applications and practical
-                  management support.
+                  To give nonprofits and growing businesses accurate books,
+                  stronger funding, and sound systems, so they can focus on the
+                  people they serve.
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="h-full border-border-soft bg-mist/60">
+            <Card className="h-full">
               <CardHeader>
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue/10 text-blue-strong">
                   <Eye className="h-5 w-5" aria-hidden="true" />
@@ -94,10 +131,10 @@ export default function AboutPage() {
               </CardHeader>
               <CardContent>
                 <p className="text-base leading-relaxed text-ink">
-                  To be a trusted back office for small and mid-sized
-                  organisations in North America and East Africa, and a training
-                  ground for the next generation of African finance and grants
-                  professionals.
+                  Every community organisation, whatever its size, has the
+                  financial and administrative backbone it needs to grow—supported
+                  by a training ground for the next generation of African finance
+                  and grants professionals.
                 </p>
               </CardContent>
             </Card>
@@ -106,7 +143,7 @@ export default function AboutPage() {
       </section>
 
       {/* Values */}
-      <section className="bg-mist py-16 sm:py-24">
+      <section className="bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="Our Values"
@@ -134,45 +171,91 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Team Section (hidden in production while unconfirmed) */}
-      {(CONFIRMED_TEAM.length > 0 || shouldShowPlaceholders()) && (
-        <section className="bg-white py-16 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <SectionHeading
-              eyebrow="Leadership & Team"
-              title="The people behind your back office"
-            />
-            {CONFIRMED_TEAM.length > 0 ? (
-              <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {CONFIRMED_TEAM.map((member) => (
-                  <Card key={member.id}>
-                    <CardHeader>
-                      <CardTitle>{member.name}</CardTitle>
-                      {member.role && (
-                        <p className="text-sm font-medium text-blue-strong">
-                          {member.role}
-                        </p>
-                      )}
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-sm leading-relaxed text-muted-ink">
-                        {member.bio}
-                      </p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            ) : (
-              <div className="mt-8">
-                <PlaceholderNotice
-                  label="[ADD TEAM BIOS & PHOTOS]"
-                  description="Team bios and verified portraits will appear here once supplied by the owner. This section stays hidden in production while empty."
-                />
-              </div>
-            )}
+      {/* Team Section */}
+      <section className="bg-mist py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Our Team"
+            title="The roles behind your back office"
+            description="Every client deliverable moves through senior review standards, with named team bios added as our team grows."
+          />
+
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {ACTIVE_TEAM_ROLES.map((profile) => (
+              <Card key={profile.id} className="h-full">
+                <CardHeader>
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue/10 text-blue-strong">
+                    <Users className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <CardTitle className="pt-3 text-xl">{profile.role}</CardTitle>
+                  {profile.credentials && (
+                    <p className="text-xs font-semibold text-blue-strong">
+                      {profile.credentials}
+                    </p>
+                  )}
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm leading-relaxed text-muted-ink">
+                    {profile.focus}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+
+            <Card className="flex h-full flex-col justify-between border-dashed border-blue/40 bg-white/80">
+              <CardHeader>
+                <CardTitle className="text-xl">Bookkeeping Associates</CardTitle>
+                <p className="text-xs font-semibold text-blue-strong">
+                  Growing roster
+                </p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm leading-relaxed text-muted-ink">
+                  We expand our bookkeeping bench carefully with trained
+                  professionals handling day-to-day coding and reconciliations
+                  under senior review.
+                </p>
+                <Link
+                  href="/careers"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-strong hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong rounded"
+                >
+                  Explore careers &amp; training
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </CardContent>
+            </Card>
           </div>
-        </section>
-      )}
+
+          {CONFIRMED_TEAM.length > 0 ? (
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {CONFIRMED_TEAM.map((member) => (
+                <Card key={member.id}>
+                  <CardHeader>
+                    <CardTitle>{member.name}</CardTitle>
+                    {member.role && (
+                      <p className="text-sm font-medium text-blue-strong">
+                        {member.role}
+                      </p>
+                    )}
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm leading-relaxed text-muted-ink">
+                      {member.bio}
+                    </p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-8">
+              <PlaceholderNotice
+                label="[ADD NAMED TEAM BIOS & PHOTOS]"
+                description="Individual names, biographies, and verified portraits can be added to CONFIRMED_TEAM as the team grows. This notice stays hidden in production."
+              />
+            </div>
+          )}
+        </div>
+      </section>
 
       <CtaBanner
         title="Looking for an honest partner in grants and finance?"

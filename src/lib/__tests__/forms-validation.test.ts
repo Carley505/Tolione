@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   contractorApplicationSchema,
   discoveryCallSchema,
+  getAnnualBudgetLabel,
   parseSkillsList,
 } from "@/lib/validations/forms";
 
@@ -23,6 +24,22 @@ describe("discoveryCallSchema", () => {
   it("accepts a valid discovery-call request", () => {
     const parsed = discoveryCallSchema.safeParse(validLead);
     expect(parsed.success).toBe(true);
+  });
+
+  it("accepts optional annual budget ranges and formats labels", () => {
+    const withBudget = discoveryCallSchema.safeParse({
+      ...validLead,
+      annualBudgetRange: "100k_to_500k" as const,
+    });
+    expect(withBudget.success).toBe(true);
+    expect(getAnnualBudgetLabel("100k_to_500k")).toBe("$100K–$500K");
+    expect(getAnnualBudgetLabel("")).toBeUndefined();
+
+    const badBudget = discoveryCallSchema.safeParse({
+      ...validLead,
+      annualBudgetRange: "invalid_range",
+    });
+    expect(badBudget.success).toBe(false);
   });
 
   it("requires at least one selected service and consent", () => {

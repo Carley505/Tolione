@@ -14,11 +14,17 @@ import {
 } from "lucide-react";
 import { MotifBackdrop } from "@/components/brand/motif";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
+import { ClientLogo } from "@/components/clients/client-logo";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  CLIENTS,
+  FEATURED_CASE_STUDY,
+  RESULTS_HIGHLIGHTS,
+} from "@/lib/clients";
 import { CONFIRMED_TESTIMONIALS, SITE_TAGLINE } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
@@ -210,6 +216,43 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Client Logo Strip */}
+      <section
+        aria-labelledby="client-logo-strip-heading"
+        className="border-b border-border-soft bg-white py-10 sm:py-12"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+            <h2
+              id="client-logo-strip-heading"
+              className="eyebrow-label text-muted-ink"
+            >
+              Trusted by nonprofits in the US, Canada and Kenya
+            </h2>
+            <Link
+              href="/clients"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-strong hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong rounded"
+            >
+              See our clients and impact
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
+            {CLIENTS.map((client) => (
+              <Link
+                key={client.slug}
+                href={`/clients#${client.slug}`}
+                aria-label={`${client.name} — view client profile`}
+                className="group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong focus-visible:ring-offset-2"
+              >
+                <ClientLogo client={client} variant="strip" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Nonprofit Pain Points */}
       <section className="bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -291,6 +334,30 @@ export default function HomePage() {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* Results Strip */}
+      <section
+        aria-label="Tolione GS highlights"
+        className="border-y border-white/10 bg-navy py-14 text-white sm:py-16"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <dl className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {RESULTS_HIGHLIGHTS.map((metric) => (
+              <div
+                key={metric.label}
+                className="flex flex-col border-l-2 border-cyan/60 pl-5"
+              >
+                <dt className="order-2 mt-2 text-sm leading-snug text-slate-300">
+                  {metric.label}
+                </dt>
+                <dd className="order-1 font-heading text-4xl font-bold tracking-tight text-white tabular-nums sm:text-5xl">
+                  {metric.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -385,8 +452,64 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Featured Case Study */}
+      <section className="border-t border-border-soft bg-white py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="overflow-hidden rounded-2xl border border-border-soft bg-mist/60 shadow-[0_12px_32px_-16px_rgba(0,27,77,0.12)]">
+            <div className="grid lg:grid-cols-12">
+              <div className="p-8 sm:p-10 lg:col-span-8">
+                <p className="eyebrow-label text-blue-strong">Client story</p>
+                <h2 className="mt-3 font-heading text-3xl font-bold tracking-tight text-navy sm:text-4xl">
+                  {FEATURED_CASE_STUDY.title}
+                </h2>
+                <p className="mt-5 text-base leading-relaxed text-muted-ink">
+                  {FEATURED_CASE_STUDY.summary}
+                </p>
+                <div className="mt-8">
+                  <Link
+                    href={`/clients#case-study-${FEATURED_CASE_STUDY.slug}`}
+                    className={cn(
+                      buttonVariants({ variant: "primary", size: "lg" })
+                    )}
+                  >
+                    Read the full story
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between gap-6 border-t border-border-soft bg-navy p-8 text-white sm:p-10 lg:col-span-4 lg:border-l lg:border-t-0">
+                <div>
+                  <p className="eyebrow-label text-cyan">Featured partner</p>
+                  <p className="mt-2 font-heading text-2xl font-bold text-white">
+                    {FEATURED_CASE_STUDY.clientName}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-300">
+                    Capron, Virginia, USA
+                  </p>
+                </div>
+                <dl className="space-y-4 border-t border-white/15 pt-6 text-sm">
+                  <div>
+                    <dt className="text-slate-300">Reach highlighted</dt>
+                    <dd className="mt-1 font-heading text-2xl font-bold text-cyan tabular-nums">
+                      1,300+ families
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-slate-300">Scope</dt>
+                    <dd className="mt-1 font-medium text-white">
+                      QuickBooks Online · CPA review prep · State grant compliance
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Values */}
-      <section className="bg-white py-16 sm:py-24">
+      <section className="bg-mist py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="Our Values"
@@ -437,8 +560,8 @@ export default function HomePage() {
           ) : (
             <div className="mt-12">
               <PlaceholderNotice
-                label="[ADD TESTIMONIAL / APPROVED CLIENT HIGHLIGHTS]"
-                description="Client quotes and portfolio highlights stay hidden in production until each organisation approves how it is shown."
+                label="[ADD TESTIMONIAL / APPROVED CLIENT QUOTES]"
+                description="Awaiting approved executive director quotes from Family 4 Eternity, Isle of Wight Community Food Pantry, and Healthy Aligned Living. Stays hidden in production while empty."
               />
             </div>
           )}

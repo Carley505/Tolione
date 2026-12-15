@@ -4,6 +4,7 @@ import {
   AlertCircle,
   BookOpenCheck,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   FileSpreadsheet,
 } from "lucide-react";
@@ -25,17 +26,45 @@ const ENGAGEMENT_MODELS = [
   {
     name: "Monthly retainer",
     description:
-      "Consistent monthly support covering bookkeeping, reconciliations, grant calendar management, active applications, and regular leadership updates.",
+      "Ongoing bookkeeping, grants, or management support with predictable monthly closes, reporting, and leadership updates.",
   },
   {
-    name: "Project-based",
+    name: "Project",
     description:
-      "Defined deliverables such as a cloud accounting setup, a major grant proposal package, or preparing internal operational documentation.",
+      "A defined piece of work, such as a QuickBooks Online setup, a books clean-up, or a single grant application.",
   },
   {
-    name: "Hourly support",
+    name: "Advisory hours",
     description:
-      "Flexible hours for targeted advisory reviews, deadline peaks, or occasional back-office capacity needs.",
+      "Occasional expert input on finance, grants, or governance questions when you need a trusted second look.",
+  },
+] as const;
+
+const SERVICE_FAQS = [
+  {
+    question: "How quickly can you start?",
+    answer:
+      "Most clients are onboarded within two weeks of signing, once we have access to your accounts and supporting documents.",
+  },
+  {
+    question: "Can you work in our time zone?",
+    answer:
+      "Yes. Our team works remotely with clients across US and Canadian time zones, from Hawaiʻi to the East Coast, and in East Africa.",
+  },
+  {
+    question: "How do you keep our financial data safe?",
+    answer:
+      "We work inside your own systems with user-level access, never share logins, and keep files in secure, role-based access-controlled folders.",
+  },
+  {
+    question: "Do you lock us into a long contract?",
+    answer:
+      "No. Retainers typically run month to month after an initial onboarding period, with scopes confirmed clearly in writing.",
+  },
+  {
+    question: "Do you only work with nonprofits?",
+    answer:
+      "Nonprofits are our focus, and we also support growing small and mid-sized businesses with bookkeeping and management needs.",
   },
 ] as const;
 
@@ -52,9 +81,9 @@ export default function ServicesPage() {
             Integrated grants, bookkeeping, and management support
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Because one accountable team manages your financial records, grant
-            budgets, and reporting timelines together, proposals always match your
-            books and compliance stays visible early.
+            Books, grants, and management handled by one team that understands
+            how nonprofits are funded. Choose one service or bring all three
+            under one roof.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a
@@ -95,12 +124,20 @@ export default function ServicesPage() {
               </div>
               <p className="eyebrow-label mt-5 text-blue-strong">Pillar 01</p>
               <h2 className="mt-2 font-heading text-3xl font-bold text-navy">
-                Bookkeeping &amp; accounting support
+                Clean, audit-ready books every month
               </h2>
               <p className="mt-4 text-base leading-relaxed text-muted-ink">
-                Every figure ties back to a verified source document. We maintain
-                calm, well-documented books in cloud accounting platforms so
-                leadership, boards, and external reviewers have clarity year-round.
+                We keep your accounts accurate and up to date, so your board,
+                your funders, and your auditors see the same clear picture. We
+                work in QuickBooks Online and track restricted and unrestricted
+                funds the way nonprofit reporting requires.
+              </p>
+              <p className="mt-4 text-sm font-medium text-navy">
+                Who it&apos;s for:{" "}
+                <span className="font-normal text-muted-ink">
+                  Organisations without an in-house accountant, or with books
+                  that have fallen behind.
+                </span>
               </p>
             </div>
 
@@ -111,11 +148,12 @@ export default function ServicesPage() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {[
-                    "Transaction recording, coding, and chart-of-accounts structure",
-                    "Monthly bank reconciliations and month-end close routines",
-                    "Monthly financial reports and plain-language summaries",
-                    "Restricted fund tracking and grant-level expense allocation",
-                    "Audit preparation: organising reconciliations, schedules, and source files for external reviews",
+                    "Transaction coding and monthly bank and credit card reconciliations",
+                    "Fund and grant tracking with classes and locations in QuickBooks Online",
+                    "Monthly financial reports: statement of activities, statement of financial position, and budget vs. actual",
+                    "QuickBooks Online setup, chart of accounts design, and clean-up of past records",
+                    "Year-end close and schedules for your CPA, audit, or financial review",
+                    "Preparation schedules supporting Form 990 (US) and charity reporting (Canada)",
                   ].map((item) => (
                     <div key={item} className="flex items-start gap-2.5 text-sm text-ink">
                       <CheckCircle2
@@ -156,12 +194,20 @@ export default function ServicesPage() {
               </div>
               <p className="eyebrow-label mt-5 text-blue-strong">Pillar 02</p>
               <h2 className="mt-2 font-heading text-3xl font-bold text-navy">
-                Grant support
+                Grant support from research to final report
               </h2>
               <p className="mt-4 text-base leading-relaxed text-muted-ink">
-                Disciplined prospecting, early eligibility screening, and clear
-                submissions backed by accurate budgets and verifiable program
-                evidence.
+                We help you find the right funders, check that you qualify,
+                write proposals that make your case, and keep you compliant once
+                the money arrives. We flag eligibility risks early, so your team
+                spends time only on applications you can win.
+              </p>
+              <p className="mt-4 text-sm font-medium text-navy">
+                Who it&apos;s for:{" "}
+                <span className="font-normal text-muted-ink">
+                  Organisations that want more grant income without hiring a
+                  full-time grants manager.
+                </span>
               </p>
             </div>
 
@@ -172,11 +218,12 @@ export default function ServicesPage() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {[
-                    "Funder research and structured grant pipeline management",
-                    "Eligibility checks with early flagging of compliance or readiness gaps",
-                    "Letters of inquiry, concept notes, and proposal writing",
-                    "Program budgets, budget narratives, and direct/indirect cost alignment",
-                    "Shared reporting calendar and post-award grant tracking",
+                    "Funder research and a prioritized grant pipeline",
+                    "Eligibility checks and risk flags before you apply",
+                    "Letters of inquiry, proposals, and portal-ready answers",
+                    "Program budgets and budget narratives that meet each funder's rules",
+                    "A reporting calendar, plus interim and final funder reports",
+                    "Allowable cost review and reimbursement claims",
                   ].map((item) => (
                     <div key={item} className="flex items-start gap-2.5 text-sm text-ink">
                       <CheckCircle2
@@ -216,12 +263,18 @@ export default function ServicesPage() {
               </div>
               <p className="eyebrow-label mt-5 text-blue-strong">Pillar 03</p>
               <h2 className="mt-2 font-heading text-3xl font-bold text-navy">
-                Management support
+                Systems and governance that let you grow
               </h2>
               <p className="mt-4 text-base leading-relaxed text-muted-ink">
-                Practical workflows, internal documentation, and board reporting
-                routines designed to build lasting internal capacity rather than
-                vendor dependence.
+                Strong organisations run on clear policies, good board
+                information, and shared deadlines. We help you put those in
+                place, whether you are newly registered or scaling up.
+              </p>
+              <p className="mt-4 text-sm font-medium text-navy">
+                Who it&apos;s for:{" "}
+                <span className="font-normal text-muted-ink">
+                  Founders and boards building the structure behind the mission.
+                </span>
               </p>
             </div>
 
@@ -232,11 +285,12 @@ export default function ServicesPage() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {[
-                    "Operational processes, templates, and repeatable back-office workflows",
-                    "Governance and internal financial policy development support",
-                    "Board reporting packs combining financial status and grant updates",
-                    "Cross-team deadline planning and compliance milestone tracking",
-                    "Onboarding and readiness workflows for growing nonprofit teams",
+                    "Bylaws, financial policies, and conflict of interest policies",
+                    "Board reporting packs and support for board meetings",
+                    "Nonprofit and charity registration support, including IRS Form 1023 financial sections",
+                    "Fiscal sponsorship research and onboarding",
+                    "Operating budgets and annual planning",
+                    "Shared deadline planning and team coordination in tools like ClickUp",
                   ].map((item) => (
                     <div key={item} className="flex items-start gap-2.5 text-sm text-ink">
                       <CheckCircle2
@@ -258,8 +312,8 @@ export default function ServicesPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="How We Engage"
-            title="Flexible engagement models tailored to your stage"
-            description="Every client engagement starts with a clear written scope. Specific scopes and fee quotes are tailored after a discovery call."
+            title="Engagement options tailored to your stage"
+            description="Every engagement is quoted to fit your organisation. Book a free 30-minute discovery call and we will send you a custom proposal."
           />
 
           <div className="mt-12 grid gap-6 lg:grid-cols-3">
@@ -282,8 +336,36 @@ export default function ServicesPage() {
               href="/contact"
               className={cn(buttonVariants({ variant: "primary", size: "lg" }))}
             >
-              Request a discovery call to discuss scope
+              Book a discovery call
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="scroll-mt-24 bg-white py-16 sm:py-24">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="FAQ"
+            title="Common questions before we start"
+            description="Straight answers about onboarding timelines, time zones, security, and contract flexibility."
+          />
+
+          <div className="mt-10 divide-y divide-border-soft rounded-xl border border-border-soft bg-white shadow-[0_8px_24px_-12px_rgba(0,27,77,0.08)]">
+            {SERVICE_FAQS.map((faq) => (
+              <details key={faq.question} className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 font-heading text-base font-semibold text-navy transition-colors hover:bg-mist/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-strong sm:text-lg [&::-webkit-details-marker]:hidden">
+                  <span>{faq.question}</span>
+                  <ChevronDown
+                    className="h-5 w-5 shrink-0 text-blue-strong transition-transform duration-200 group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div className="px-6 pb-5 pt-0 text-sm leading-relaxed text-muted-ink sm:text-base">
+                  {faq.answer}
+                </div>
+              </details>
+            ))}
           </div>
         </div>
       </section>

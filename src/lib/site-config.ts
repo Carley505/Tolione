@@ -28,12 +28,13 @@ export function shouldShowPlaceholders(): boolean {
 }
 
 export const NAV_LINKS = [
-  { href: "/services", label: "Services" },
-  { href: "/who-we-serve", label: "Who We Serve" },
-  { href: "/about", label: "About" },
-  { href: "/careers", label: "Careers" },
-  { href: "/resources", label: "Resources" },
-  { href: "/contact", label: "Contact" },
+  { href: "/services", label: "Services", footerLabel: "Services" },
+  { href: "/who-we-serve", label: "Who We Serve", footerLabel: "Who We Serve" },
+  { href: "/clients", label: "Clients", footerLabel: "Clients & Impact" },
+  { href: "/about", label: "About", footerLabel: "About" },
+  { href: "/careers", label: "Careers", footerLabel: "Careers" },
+  { href: "/resources", label: "Resources", footerLabel: "Resources" },
+  { href: "/contact", label: "Contact", footerLabel: "Contact" },
 ] as const;
 
 export const LEGAL_LINKS = [
@@ -44,14 +45,39 @@ export const LEGAL_LINKS = [
 export interface ConfirmedContactDetails {
   email: string | null;
   phone: string | null;
+  whatsappHref: string | null;
   officeLocation: string | null;
 }
 
 export const CONFIRMED_CONTACT: ConfirmedContactDetails = {
-  email: null,
-  phone: null,
+  email: "oloootienoe@gmail.com",
+  phone: "+254 714 350 851",
+  whatsappHref: "https://wa.me/254714350851",
   officeLocation: null,
 };
+
+export interface TeamRoleProfile {
+  id: string;
+  role: string;
+  credentials?: string;
+  focus: string;
+}
+
+export const ACTIVE_TEAM_ROLES: TeamRoleProfile[] = [
+  {
+    id: "finance-grants-lead",
+    role: "Finance & Grants Lead",
+    credentials: "CPA Part II · QuickBooks Online ProAdvisor · 10+ years experience",
+    focus:
+      "Brings over a decade of nonprofit fund accounting and multi-country donor grant experience. Leads client engagements, reviews all financial work, and oversees grant budgets and compliance.",
+  },
+  {
+    id: "grant-writing-associates",
+    role: "Grant Writing Associates",
+    focus:
+      "Support funder research, proposal drafting, and application management, working to Tolione GS review standards.",
+  },
+];
 
 export interface TeamMemberSlot {
   id: string;

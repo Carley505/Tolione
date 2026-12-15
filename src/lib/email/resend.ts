@@ -14,6 +14,7 @@ export interface LeadEmailPayload {
   country: string;
   timezone?: string;
   organisationType: string;
+  annualBudgetRange?: string;
   servicesInterested: string[];
   message: string;
 }
@@ -100,6 +101,9 @@ export async function sendDiscoveryCallEmails(
     `Country: ${payload.country}`,
     `Time zone: ${payload.timezone || "Not provided"}`,
     `Organisation type: ${payload.organisationType}`,
+    ...(payload.annualBudgetRange
+      ? [`Annual budget range: ${payload.annualBudgetRange}`]
+      : []),
     `Services of interest: ${servicesLabel}`,
     "",
     "Message:",
@@ -117,6 +121,7 @@ export async function sendDiscoveryCallEmails(
       <li><strong>Country:</strong> ${escapeHtml(payload.country)}</li>
       <li><strong>Time zone:</strong> ${escapeHtml(payload.timezone || "Not provided")}</li>
       <li><strong>Type:</strong> ${escapeHtml(payload.organisationType)}</li>
+      ${payload.annualBudgetRange ? `<li><strong>Annual budget range:</strong> ${escapeHtml(payload.annualBudgetRange)}</li>` : ""}
       <li><strong>Services:</strong> ${escapeHtml(servicesLabel)}</li>
     </ul>
     <p><strong>Message:</strong></p>

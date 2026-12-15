@@ -48,7 +48,7 @@ export function SiteHeader() {
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-0.5 lg:flex xl:gap-1"
         >
           {NAV_LINKS.map((item) => {
             const active = isRouteActive(pathname, item.href);
@@ -58,7 +58,7 @@ export function SiteHeader() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong focus-visible:ring-offset-2",
+                  "whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong focus-visible:ring-offset-2 xl:px-3",
                   active
                     ? "bg-mist font-semibold text-blue-strong"
                     : "text-ink hover:bg-mist hover:text-navy"
@@ -70,12 +70,12 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Link
             href="/contact"
             className={cn(
               buttonVariants({ variant: "primary", size: "sm" }),
-              "hidden sm:inline-flex"
+              "hidden whitespace-nowrap sm:inline-flex"
             )}
           >
             Book a discovery call

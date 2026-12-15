@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
-import { BriefcaseBusiness, Building2, Globe2, Sprout } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  Building2,
+  CheckCircle2,
+  Globe2,
+  Sprout,
+} from "lucide-react";
 import { MotifBackdrop } from "@/components/brand/motif";
-import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Who We Serve",
@@ -40,6 +49,15 @@ const SEGMENTS = [
   },
 ] as const;
 
+const TYPICAL_MISSIONS = [
+  "Food banks and food pantries",
+  "Youth, wellness, and mental health programs",
+  "Water, climate, and environmental projects",
+  "Newly registered US 501(c)(3)s, Canadian registered charities, and Kenyan NGOs",
+  "Fiscally sponsored projects and organisations awaiting tax-exempt status",
+  "US-based nonprofits with chapters or programs abroad",
+] as const;
+
 export default function WhoWeServePage() {
   return (
     <>
@@ -53,10 +71,9 @@ export default function WhoWeServePage() {
             Small and mid-sized nonprofits in North America and East Africa
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Tolione GS launches with nonprofits first—helping community-led teams
-            deliver accurate financial records, honest grant applications, and
-            calm operational governance across US, Canadian, and East African
-            contexts.
+            We work with organisations that do important work with small teams.
+            If you are the founder, executive director, or treasurer who ends up
+            doing the books at night, we built Tolione GS for you.
           </p>
         </div>
       </section>
@@ -90,11 +107,58 @@ export default function WhoWeServePage() {
             })}
           </div>
 
-          <div className="mt-12">
-            <PlaceholderNotice
-              label="[ADD APPROVED CLIENT PORTFOLIO & CASE HIGHLIGHTS]"
-              description="Client names, logos, and short project summaries will be published here once each partner organisation gives written approval."
-            />
+          <div className="mt-10 rounded-xl border border-border-soft bg-mist/70 p-6 sm:p-8">
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+              <div className="lg:col-span-5">
+                <p className="eyebrow-label text-blue-strong">
+                  Nonprofits, Charities &amp; NGOs
+                </p>
+                <h3 className="mt-2 font-heading text-2xl font-bold text-navy">
+                  Organisations we often work with
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-ink">
+                  Community-based organisations in the US, Canada, and Kenya,
+                  typically with annual budgets under $500,000 and little or no
+                  in-house finance staff.
+                </p>
+              </div>
+              <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-7">
+                {TYPICAL_MISSIONS.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm text-ink"
+                  >
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-blue"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-xl border border-blue/20 bg-white p-6 sm:flex-row sm:items-center">
+            <div>
+              <p className="font-heading text-lg font-semibold text-navy">
+                See the organisations we support
+              </p>
+              <p className="mt-1 text-sm text-muted-ink">
+                Explore client profiles and case studies across the United
+                States, Canada, and Kenya.
+              </p>
+            </div>
+            <Link
+              href="/clients"
+              className={cn(
+                buttonVariants({ variant: "secondary", size: "default" }),
+                "shrink-0"
+              )}
+            >
+              See our clients and impact
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
@@ -108,9 +172,10 @@ export default function WhoWeServePage() {
                 Consistent delivery across USD, CAD, and KES contexts
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-muted-ink sm:text-base">
-                Whether your board meets in Virginia, Edmonton, Hawai&apos;i, or
-                Nairobi, we organize shared document workspaces, monthly close
-                schedules, and funder calendars in your local time zone.
+                We deliver everything remotely, with secure access to your
+                systems and regular video check-ins. Our team works across US
+                and Canadian time zones, from Hawaiʻi to the East Coast, and in
+                East Africa.
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
