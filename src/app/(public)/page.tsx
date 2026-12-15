@@ -219,36 +219,75 @@ export default function HomePage() {
       {/* Client Logo Strip */}
       <section
         aria-labelledby="client-logo-strip-heading"
-        className="border-b border-border-soft bg-white py-10 sm:py-12"
+        className="border-b border-border-soft bg-gradient-to-b from-mist via-mist/35 to-white py-12 sm:py-16"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-            <h2
-              id="client-logo-strip-heading"
-              className="eyebrow-label text-muted-ink"
-            >
-              Trusted by nonprofits in the US, Canada and Kenya
-            </h2>
+          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <h2
+                id="client-logo-strip-heading"
+                className="eyebrow-label text-blue-strong"
+              >
+                Trusted by nonprofits in the US, Canada and Kenya
+              </h2>
+              <p className="mt-2 font-heading text-2xl font-bold tracking-tight text-navy sm:text-3xl">
+                Organisations we stand behind
+              </p>
+            </div>
             <Link
               href="/clients"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-strong hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong rounded"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-blue/25 bg-white px-4 py-2 text-sm font-semibold text-blue-strong shadow-xs transition-colors hover:border-blue-strong hover:bg-mist hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong focus-visible:ring-offset-2"
             >
               See our clients and impact
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
+          <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {CLIENTS.map((client) => (
               <Link
                 key={client.slug}
                 href={`/clients#${client.slug}`}
-                aria-label={`${client.name} — view client profile`}
-                className="group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong focus-visible:ring-offset-2"
+                className="group flex flex-col overflow-hidden rounded-xl border border-border-soft bg-white shadow-[0_8px_24px_-16px_rgba(0,27,77,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:border-blue/45 hover:shadow-[0_14px_30px_-14px_rgba(0,98,196,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong focus-visible:ring-offset-2"
               >
                 <ClientLogo client={client} variant="strip" />
+                <div className="flex flex-1 flex-col justify-between border-t border-border-soft/75 bg-mist/40 px-3 py-2.5 sm:px-3.5">
+                  <span className="line-clamp-2 font-heading text-xs font-semibold leading-snug text-navy sm:text-sm">
+                    {client.name}
+                  </span>
+                  <span className="mt-1.5 flex items-center justify-between gap-2 text-[11px] font-medium text-muted-ink">
+                    <span>{client.countryGroup}</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 shrink-0 text-blue-strong transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
               </Link>
             ))}
+
+            <Link
+              href="/clients"
+              className="group relative flex flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br from-midnight via-navy to-[#082567] p-4 text-white shadow-[0_10px_28px_-14px_rgba(0,27,77,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-14px_rgba(0,98,196,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong focus-visible:ring-offset-2 sm:p-5"
+            >
+              <MotifBackdrop
+                tone="dark"
+                className="absolute -bottom-8 -right-8 h-28 w-28 opacity-50"
+              />
+              <div className="relative">
+                <p className="eyebrow-label text-cyan">Impact</p>
+                <p className="mt-2 font-heading text-base font-bold leading-snug text-white sm:text-lg">
+                  Explore profiles &amp; 3 case studies
+                </p>
+              </div>
+              <span className="relative mt-4 inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-cyan sm:text-sm">
+                View all impact
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </span>
+            </Link>
           </div>
         </div>
       </section>

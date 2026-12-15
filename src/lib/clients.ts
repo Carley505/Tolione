@@ -151,8 +151,8 @@ export const CLIENTS: ClientProfile[] = [
     logo: {
       src: "/clients/healthy-aligned-living.jpeg",
       alt: "Healthy Aligned Living logo",
-      width: 468,
-      height: 455,
+      width: 392,
+      height: 170,
       tileBackground: "#2D5E40",
     },
   },
@@ -175,9 +175,9 @@ export const CLIENTS: ClientProfile[] = [
     logo: {
       src: "/clients/world-water-solutions.jpeg",
       alt: "World Water Solutions logo",
-      width: 1600,
-      height: 982,
-      tileBackground: "#006D47",
+      width: 880,
+      height: 536,
+      tileBackground: "#016948",
     },
   },
   {
