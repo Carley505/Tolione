@@ -5,24 +5,33 @@ import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
 import { ClientLogo } from "@/components/clients/client-logo";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import { SectionHeading } from "@/components/sections/section-heading";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CASE_STUDIES, CLIENTS } from "@/lib/clients";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { CONFIRMED_TESTIMONIALS, shouldShowPlaceholders } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Clients & Impact",
   description:
     "Explore the nonprofits, charities, and NGOs Tolione GS supports across the United States, Canada, and Kenya, along with selected case studies.",
-};
+  path: "/clients",
+});
 
 export default function ClientsPage() {
   const showPlaceholders = shouldShowPlaceholders();
 
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Clients & Impact", path: "/clients" },
+        ])}
+      />
       <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-24">
         <MotifBackdrop
           tone="dark"

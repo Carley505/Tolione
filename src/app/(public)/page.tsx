@@ -17,6 +17,7 @@ import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
 import { ClientLogo } from "@/components/clients/client-logo";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import { SectionHeading } from "@/components/sections/section-heading";
+import { JsonLd } from "@/components/seo/json-ld";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -26,14 +27,21 @@ import {
   FEATURED_CASE_STUDY,
   RESULTS_HIGHLIGHTS,
 } from "@/lib/clients";
+import {
+  buildOrganizationJsonLd,
+  buildPageMetadata,
+  buildWebSiteJsonLd,
+} from "@/lib/seo";
 import { CONFIRMED_TESTIMONIALS, SITE_TAGLINE } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Tolione GS | Grants, Bookkeeping & Nonprofit Management Support",
   description:
     "Accurate books, strong grant applications and practical management support for small and mid-sized nonprofits in North America and East Africa.",
-};
+  path: "/",
+  absoluteTitle: true,
+});
 
 const PAIN_POINTS = [
   {
@@ -167,6 +175,8 @@ const VALUES = [
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={buildOrganizationJsonLd()} />
+      <JsonLd data={buildWebSiteJsonLd()} />
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-br from-midnight via-[#041447] to-[#082567] py-20 text-white sm:py-28">
         <MotifBackdrop

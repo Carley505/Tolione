@@ -11,16 +11,19 @@ import {
 import { MotifBackdrop } from "@/components/brand/motif";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import { SectionHeading } from "@/components/sections/section-heading";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Who We Serve",
   description:
     "Supporting small and mid-sized nonprofits across North America and East Africa, alongside a focused bookkeeping practice for growing businesses.",
-};
+  path: "/who-we-serve",
+});
 
 const SEGMENTS = [
   {
@@ -61,6 +64,12 @@ const TYPICAL_MISSIONS = [
 export default function WhoWeServePage() {
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Who We Serve", path: "/who-we-serve" },
+        ])}
+      />
       <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-24">
         <MotifBackdrop
           tone="dark"

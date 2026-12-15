@@ -4,14 +4,17 @@ import { MotifBackdrop } from "@/components/brand/motif";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
 import { ResourceBrowser } from "@/components/resources/resource-browser";
 import { CtaBanner } from "@/components/sections/cta-banner";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { getPublishedResources } from "@/lib/resources";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Resources",
   description:
     "Practical guides and articles on nonprofit grant readiness, restricted fund bookkeeping, and board reporting.",
-};
+  path: "/resources",
+});
 
 async function ResourcesCatalog() {
   const resources = await getPublishedResources();
@@ -21,6 +24,12 @@ async function ResourcesCatalog() {
 export default function ResourcesPage() {
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Resources", path: "/resources" },
+        ])}
+      />
       <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-24">
         <MotifBackdrop
           tone="dark"

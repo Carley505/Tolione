@@ -12,6 +12,7 @@ export interface ResourceItem {
   kind: ResourceKind;
   readingTime: string;
   publishedLabel: string;
+  publishedAtIso?: string;
   isDraftResource: boolean;
   downloadPlaceholderLabel?: string;
   sections: {
@@ -282,6 +283,7 @@ function mapPostRowToResourceItem(row: Record<string, unknown>): ResourceItem {
           timeZone: "UTC",
         })
       : "Published Resource",
+    publishedAtIso: row.published_at ? String(row.published_at) : undefined,
     isDraftResource: Boolean(guideNote),
     downloadPlaceholderLabel: guideNote || undefined,
     sections: parseMarkdownToResourceSections(String(row.body_markdown ?? ""), title),

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
+import { buildPageMetadata } from "@/lib/seo";
 import { SITE_LEGAL_NAME } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Terms of Use",
   description: "Website terms of use for Tolione GS.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

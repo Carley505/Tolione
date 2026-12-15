@@ -5,8 +5,10 @@ import { MotifBackdrop } from "@/components/brand/motif";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import { SectionHeading } from "@/components/sections/section-heading";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import {
   ACTIVE_TEAM_ROLES,
   CONFIRMED_TEAM,
@@ -14,11 +16,12 @@ import {
   SITE_TAGLINE,
 } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "About",
   description:
     "Tolione GS mission, vision, values, and approach to strengthening nonprofits in North America and East Africa.",
-};
+  path: "/about",
+});
 
 const CORE_VALUES = [
   {
@@ -51,6 +54,12 @@ const CORE_VALUES = [
 export default function AboutPage() {
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "About", path: "/about" },
+        ])}
+      />
       <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-24">
         <MotifBackdrop
           tone="dark"

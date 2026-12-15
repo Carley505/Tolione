@@ -11,16 +11,23 @@ import {
 import { MotifBackdrop } from "@/components/brand/motif";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import { SectionHeading } from "@/components/sections/section-heading";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Services",
   description:
     "Bookkeeping and accounting support, grant research and proposal support, and nonprofit management support from Tolione GS.",
-};
+  path: "/services",
+});
 
 const ENGAGEMENT_MODELS = [
   {
@@ -71,6 +78,13 @@ const SERVICE_FAQS = [
 export default function ServicesPage() {
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Services", path: "/services" },
+        ])}
+      />
+      <JsonLd data={buildFaqJsonLd(SERVICE_FAQS)} />
       <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-24">
         <MotifBackdrop
           tone="dark"

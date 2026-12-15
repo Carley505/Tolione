@@ -5,8 +5,14 @@ import { Suspense } from "react";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
 import { CtaBanner } from "@/components/sections/cta-banner";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { getAllResources, getPublishedResourceBySlug } from "@/lib/resources";
+import {
+  buildArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo";
 
 interface ResourceDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -24,10 +30,13 @@ export async function generateMetadata({
   if (!item) {
     return { title: "Resource Not Found" };
   }
-  return {
+  return buildPageMetadata({
     title: item.title,
     description: item.summary,
-  };
+    path: `/resources/${slug}`,
+    type: "article",
+    publishedTime: item.publishedAtIso,
+  });
 }
 
 async function ResourceDetailContent({
@@ -42,6 +51,21 @@ async function ResourceDetailContent({
 
   return (
     <article className="bg-white py-14 sm:py-20">
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Resources", path: "/resources" },
+          { name: item.title, path: `/resources/${slug}` },
+        ])}
+      />
+      <JsonLd
+        data={buildArticleJsonLd({
+          title: item.title,
+          description: item.summary,
+          slug,
+          publishedAt: item.publishedAtIso,
+        })}
+      />
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <Link
           href="/resources"

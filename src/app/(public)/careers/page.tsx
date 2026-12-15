@@ -3,14 +3,17 @@ import { CheckCircle2, GraduationCap, Layers, Users } from "lucide-react";
 import { MotifBackdrop } from "@/components/brand/motif";
 import { ContractorApplicationForm } from "@/components/forms/contractor-application-form";
 import { SectionHeading } from "@/components/sections/section-heading";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Careers",
   description:
     "Training, mentoring, and contractor opportunities for finance, bookkeeping, and grants professionals at Tolione GS.",
-};
+  path: "/careers",
+});
 
 const TRAINING_PILLARS = [
   {
@@ -49,6 +52,12 @@ const WHY_WORK_WITH_US = [
 export default function CareersPage() {
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Careers", path: "/careers" },
+        ])}
+      />
       <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-24">
         <MotifBackdrop
           tone="dark"

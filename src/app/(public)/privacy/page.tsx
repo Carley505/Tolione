@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
+import { buildPageMetadata } from "@/lib/seo";
 import { SITE_LEGAL_NAME } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Policy",
   description:
     "Privacy Policy for Tolione GS covering public website enquiries, contractor applications, and cross-border operations across Kenya, the United States, and Canada.",
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

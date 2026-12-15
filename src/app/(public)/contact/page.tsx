@@ -3,15 +3,18 @@ import { CalendarClock, CheckCircle2, Globe2, Mail, MessageCircle, Phone } from 
 import { MotifBackdrop } from "@/components/brand/motif";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
 import { DiscoveryCallForm } from "@/components/forms/discovery-call-form";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { CONFIRMED_CONTACT } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Contact",
   description:
     "Request a discovery call with Tolione GS to discuss nonprofit bookkeeping, grant support, or management consulting.",
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   const hasAnyContact =
@@ -21,6 +24,12 @@ export default function ContactPage() {
 
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Contact", path: "/contact" },
+        ])}
+      />
       <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-24">
         <MotifBackdrop
           tone="dark"
