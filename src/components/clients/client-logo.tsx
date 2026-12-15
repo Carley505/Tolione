@@ -10,8 +10,9 @@ interface ClientLogoProps {
 
 /**
  * Renders each client's supplied logo (or clean text wordmark when no logo
- * has been supplied yet). In strip mode logos appear muted grayscale and
- * smoothly reveal full colour on parent hover/focus.
+ * has been supplied yet). In strip mode logos render crisp high-contrast
+ * grayscale and reveal full colour on hover/focus, using tight padding so
+ * every mark stays clearly legible inside compact cards.
  */
 export function ClientLogo({
   client,
@@ -27,18 +28,23 @@ export function ClientLogo({
         className={cn(
           "flex flex-col items-center justify-center rounded-lg border border-border-soft bg-mist/70 px-3 text-center transition-colors",
           isStrip
-            ? "h-16 w-full text-muted-ink group-hover:border-blue/40 group-hover:bg-white group-hover:text-navy group-focus-visible:border-blue/40 group-focus-visible:bg-white group-focus-visible:text-navy"
-            : "h-16 w-auto min-w-28 bg-mist text-navy",
+            ? "h-[5.25rem] w-full text-navy group-hover:border-blue/40 group-hover:bg-white group-focus-visible:border-blue/40 group-focus-visible:bg-white"
+            : "h-20 w-auto min-w-32 bg-mist text-navy",
           className
         )}
       >
-        <span className="font-heading text-base font-bold leading-none tracking-tight">
+        <span
+          className={cn(
+            "font-heading font-bold leading-none tracking-tight",
+            isStrip ? "text-xl" : "text-lg"
+          )}
+        >
           {client.shortWordmark?.primary ?? client.name}
         </span>
         {client.shortWordmark?.secondary && (
           <>
             {" "}
-            <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-blue-strong">
+            <span className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-strong">
               {client.shortWordmark.secondary}
             </span>
           </>
@@ -50,11 +56,11 @@ export function ClientLogo({
   return (
     <div
       className={cn(
-        "flex items-center justify-center gap-2.5 overflow-hidden rounded-lg transition-all duration-200",
-        isStrip ? "h-16 w-full px-3 py-2" : "h-16 w-fit max-w-full px-3 py-2",
+        "flex items-center justify-center gap-2 overflow-hidden rounded-lg transition-all duration-200",
+        isStrip ? "h-[5.25rem] w-full px-2 py-1.5" : "h-20 w-fit max-w-full px-2.5 py-2",
         tileBg ? "shadow-xs" : "border border-border-soft/80 bg-white",
         isStrip &&
-          "grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 group-focus-visible:grayscale-0 group-focus-visible:opacity-100",
+          "grayscale contrast-[1.12] group-hover:grayscale-0 group-hover:contrast-100 group-focus-visible:grayscale-0 group-focus-visible:contrast-100",
         className
       )}
       style={tileBg ? { backgroundColor: tileBg } : undefined}
@@ -67,11 +73,11 @@ export function ClientLogo({
         className={cn(
           "h-full w-auto max-w-full object-contain",
           client.logo.circular && "rounded-full",
-          client.logo.iconOnly && "h-11 w-11 shrink-0"
+          client.logo.iconOnly && (isStrip ? "h-12 w-12 shrink-0" : "h-14 w-14 shrink-0")
         )}
       />
       {client.logo.iconOnly && isStrip && (
-        <span className="text-left font-heading text-xs font-semibold leading-tight text-navy">
+        <span className="text-left font-heading text-xs font-semibold leading-tight text-navy sm:text-[13px]">
           {client.name}
         </span>
       )}

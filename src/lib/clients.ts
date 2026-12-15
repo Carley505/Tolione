@@ -104,10 +104,10 @@ export const CLIENTS: ClientProfile[] = [
       "Financial policies and budgeting",
     ],
     logo: {
-      src: "/clients/family-4-eternity-international.png",
+      src: "/clients/family-4-eternity-international-v2.png",
       alt: "Family 4 Eternity International logo",
-      width: 362,
-      height: 190,
+      width: 324,
+      height: 175,
     },
   },
   {
@@ -126,11 +126,10 @@ export const CLIENTS: ClientProfile[] = [
       "Funder impact and expenditure reports",
     ],
     logo: {
-      src: "/clients/isle-of-wight-food-pantry.jpeg",
+      src: "/clients/isle-of-wight-food-pantry-v2.jpeg",
       alt: "Isle of Wight Community Food Pantry logo",
-      width: 480,
-      height: 480,
-      circular: true,
+      width: 468,
+      height: 428,
     },
   },
   {
@@ -149,10 +148,10 @@ export const CLIENTS: ClientProfile[] = [
       "Donation receipt review for CRA requirements",
     ],
     logo: {
-      src: "/clients/healthy-aligned-living.jpeg",
+      src: "/clients/healthy-aligned-living-v2.jpeg",
       alt: "Healthy Aligned Living logo",
-      width: 468,
-      height: 455,
+      width: 368,
+      height: 146,
       tileBackground: "#2D5E40",
     },
   },
@@ -173,11 +172,11 @@ export const CLIENTS: ClientProfile[] = [
       "Grant research and applications",
     ],
     logo: {
-      src: "/clients/world-water-solutions.jpeg",
+      src: "/clients/world-water-solutions-v2.jpeg",
       alt: "World Water Solutions logo",
-      width: 1600,
-      height: 982,
-      tileBackground: "#006D47",
+      width: 840,
+      height: 488,
+      tileBackground: "#016948",
     },
   },
   {
