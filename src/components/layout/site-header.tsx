@@ -41,9 +41,9 @@ export function SiteHeader() {
         <Link
           href="/"
           className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong focus-visible:ring-offset-2"
-          aria-label="Tolione GS home"
         >
-          <BrandLogo surface="light" priority />
+          <BrandLogo surface="light" variant="vector" priority />
+          <span className="sr-only"> home</span>
         </Link>
 
         <nav
