@@ -1,47 +1,23 @@
 import type { Metadata } from "next";
-import { AlertTriangle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
 import { SITE_LEGAL_NAME } from "@/lib/site-config";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy (Draft)",
+  title: "Privacy Policy",
   description:
-    "Draft privacy notice for Tolione GS pending formal legal review across Kenya, United States, and Canadian privacy laws.",
+    "Privacy Policy for Tolione GS covering public website enquiries, contractor applications, and cross-border operations across Kenya, the United States, and Canada.",
 };
 
 export default function PrivacyPage() {
   return (
     <article className="bg-white py-14 sm:py-20">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <Badge variant="draft">Draft — Pending Legal Review</Badge>
-        <h1 className="mt-4 font-heading text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-          Privacy Policy (Draft)
+        <h1 className="font-heading text-3xl font-bold tracking-tight text-navy sm:text-4xl">
+          Privacy Policy
         </h1>
         <p className="mt-3 text-sm text-muted-ink">
-          Last drafted: December 2026 &middot; {SITE_LEGAL_NAME}
+          Last updated: December 2026 &middot; {SITE_LEGAL_NAME}
         </p>
-
-        <div
-          role="note"
-          className="mt-6 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950"
-        >
-          <AlertTriangle
-            className="mt-0.5 h-5 w-5 shrink-0 text-amber-700"
-            aria-hidden="true"
-          />
-          <div className="space-y-1">
-            <p className="font-semibold">
-              Notice: This Privacy Policy is a preliminary draft for legal review.
-            </p>
-            <p>
-              Before production launch, qualified counsel must review obligations
-              under Kenya&apos;s Data Protection Act (2019), applicable United
-              States federal and state privacy laws, and Canadian federal and
-              provincial privacy legislation (including PIPEDA).
-            </p>
-          </div>
-        </div>
 
         <div className="mt-10 space-y-8 text-base leading-relaxed text-ink">
           <section className="space-y-3">

@@ -386,7 +386,7 @@ export function ContractorApplicationForm() {
               href="/privacy"
               className="font-medium text-blue-strong underline hover:text-navy"
             >
-              draft Privacy Policy
+              Privacy Policy
             </Link>
             .
           </span>

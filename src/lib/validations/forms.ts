@@ -105,7 +105,7 @@ export const discoveryCallSchema = z.object({
     .min(15, "Please share a brief overview (at least 15 characters)")
     .max(2500, "Message must be 2,500 characters or fewer"),
   consentAccepted: z.literal(true, {
-    message: "Please confirm you have read our draft privacy notice",
+    message: "Please confirm you have read our privacy notice",
   }),
   website: z.string().max(200).optional(),
   formToken: z.string().max(400).optional(),
@@ -152,7 +152,7 @@ export const contractorApplicationSchema = z.object({
     .min(20, "Please share a short note about your experience and goals (at least 20 characters)")
     .max(3000, "Cover note must be 3,000 characters or fewer"),
   consentAccepted: z.literal(true, {
-    message: "Please confirm you have read our draft privacy notice",
+    message: "Please confirm you have read our privacy notice",
   }),
   website: z.string().max(200).optional(),
   formToken: z.string().max(400).optional(),

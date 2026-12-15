@@ -38,8 +38,8 @@ export const NAV_LINKS = [
 ] as const;
 
 export const LEGAL_LINKS = [
-  { href: "/privacy", label: "Privacy Policy (Draft)" },
-  { href: "/terms", label: "Terms of Use (Draft)" },
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Use" },
 ] as const;
 
 export interface ConfirmedContactDetails {
