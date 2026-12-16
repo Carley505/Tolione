@@ -173,7 +173,8 @@ const VALUES = [
   },
 ] as const;
 
-const SHOW_HERO_BLUE_AND_MOTIFS = true;
+const SHOW_HERO_BLUE_OVERLAY = true;
+const SHOW_HERO_MOTIFS = false;
 
 export default function HomePage() {
   return (
@@ -184,8 +185,7 @@ export default function HomePage() {
       <section
         className={cn(
           "relative overflow-hidden py-20 text-white sm:py-28",
-          SHOW_HERO_BLUE_AND_MOTIFS &&
-            "bg-gradient-to-br from-midnight via-[#041447] to-[#082567]"
+          SHOW_HERO_BLUE_OVERLAY && "bg-midnight"
         )}
       >
         <Image
@@ -194,29 +194,20 @@ export default function HomePage() {
           fill
           preload
           sizes="100vw"
-          className={cn(
-            "pointer-events-none select-none object-cover object-right",
-            SHOW_HERO_BLUE_AND_MOTIFS && "opacity-40 mix-blend-luminosity"
-          )}
+          className="pointer-events-none select-none object-cover object-center sm:object-right"
         />
-        {SHOW_HERO_BLUE_AND_MOTIFS && (
+        {SHOW_HERO_BLUE_OVERLAY && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(2,12,48,0.28) 0%, rgba(0,27,77,0.62) 28%, rgba(0,27,77,0.78) 52%, rgba(2,12,48,0.92) 78%, rgba(2,12,48,0.97) 100%)",
+            }}
+          />
+        )}
+        {SHOW_HERO_MOTIFS && (
           <>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 sm:hidden"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(2,12,48,0.80) 0%, rgba(4,20,71,0.70) 50%, rgba(2,12,48,0.85) 100%)",
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 hidden sm:block"
-              style={{
-                background:
-                  "linear-gradient(90deg, rgba(2,12,48,0.92) 0%, rgba(2,12,48,0.82) 40%, rgba(4,20,71,0.44) 72%, rgba(8,37,103,0.12) 100%)",
-              }}
-            />
             <MotifBackdrop
               tone="dark"
               className="absolute -right-24 -top-16 h-80 w-80 opacity-80 sm:h-[28rem] sm:w-[28rem]"
@@ -231,7 +222,11 @@ export default function HomePage() {
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <Badge variant="dark" className="eyebrow-label px-3.5 py-1.5">
+            <Badge
+              variant="dark"
+              className="eyebrow-label px-3.5 py-1.5 backdrop-blur-xs"
+              style={{ backgroundColor: "rgba(2, 12, 48, 0.72)" }}
+            >
               {SITE_TAGLINE}
             </Badge>
             <h1 className="mt-6 font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
