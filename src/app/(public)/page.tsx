@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -172,24 +173,63 @@ const VALUES = [
   },
 ] as const;
 
+const SHOW_HERO_BLUE_AND_MOTIFS = true;
+
 export default function HomePage() {
   return (
     <>
       <JsonLd data={buildOrganizationJsonLd()} />
       <JsonLd data={buildWebSiteJsonLd()} />
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-midnight via-[#041447] to-[#082567] py-20 text-white sm:py-28">
-        <MotifBackdrop
-          tone="dark"
-          className="absolute -right-24 -top-16 h-80 w-80 sm:h-[28rem] sm:w-[28rem]"
+      <section
+        className={cn(
+          "relative overflow-hidden py-20 text-white sm:py-28",
+          SHOW_HERO_BLUE_AND_MOTIFS &&
+            "bg-gradient-to-br from-midnight via-[#041447] to-[#082567]"
+        )}
+      >
+        <Image
+          src="/images/hero-finance-desk.webp"
+          alt=""
+          fill
+          preload
+          sizes="100vw"
+          className={cn(
+            "pointer-events-none select-none object-cover object-right",
+            SHOW_HERO_BLUE_AND_MOTIFS && "opacity-40 mix-blend-luminosity"
+          )}
         />
-        <MotifBackdrop
-          tone="dark"
-          variant="motif-5"
-          className="absolute -bottom-24 -left-16 h-64 w-64 opacity-60 sm:h-72 sm:w-72"
-        />
+        {SHOW_HERO_BLUE_AND_MOTIFS && (
+          <>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 sm:hidden"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(2,12,48,0.80) 0%, rgba(4,20,71,0.70) 50%, rgba(2,12,48,0.85) 100%)",
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 hidden sm:block"
+              style={{
+                background:
+                  "linear-gradient(90deg, rgba(2,12,48,0.92) 0%, rgba(2,12,48,0.82) 40%, rgba(4,20,71,0.44) 72%, rgba(8,37,103,0.12) 100%)",
+              }}
+            />
+            <MotifBackdrop
+              tone="dark"
+              className="absolute -right-24 -top-16 h-80 w-80 opacity-80 sm:h-[28rem] sm:w-[28rem]"
+            />
+            <MotifBackdrop
+              tone="dark"
+              variant="motif-5"
+              className="absolute -bottom-24 -left-16 h-64 w-64 opacity-50 sm:h-72 sm:w-72"
+            />
+          </>
+        )}
 
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <Badge variant="dark" className="eyebrow-label px-3.5 py-1.5">
               {SITE_TAGLINE}
