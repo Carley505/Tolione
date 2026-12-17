@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -17,6 +16,10 @@ import { MotifBackdrop } from "@/components/brand/motif";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
 import { ClientLogo } from "@/components/clients/client-logo";
 import { CtaBanner } from "@/components/sections/cta-banner";
+import {
+  HERO_BADGE_STYLE,
+  HeroBackdrop,
+} from "@/components/sections/hero-backdrop";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
@@ -173,59 +176,37 @@ const VALUES = [
   },
 ] as const;
 
-const SHOW_HERO_BLUE_OVERLAY = true;
-const SHOW_HERO_MOTIFS = false;
-
 export default function HomePage() {
   return (
     <>
       <JsonLd data={buildOrganizationJsonLd()} />
       <JsonLd data={buildWebSiteJsonLd()} />
       {/* Hero Section */}
-      <section
-        className={cn(
-          "relative overflow-hidden py-20 text-white sm:py-28",
-          SHOW_HERO_BLUE_OVERLAY && "bg-midnight"
-        )}
-      >
-        <Image
+      <section className="relative overflow-hidden bg-midnight py-20 text-white sm:py-28">
+        <HeroBackdrop
           src="/images/hero-finance-desk.webp"
-          alt=""
-          fill
-          preload
-          sizes="100vw"
-          className="pointer-events-none select-none object-cover object-center sm:object-right"
+          imageClassName="object-center sm:object-right"
+          motifs={
+            <>
+              <MotifBackdrop
+                tone="dark"
+                className="absolute -right-24 -top-16 h-80 w-80 opacity-80 sm:h-[28rem] sm:w-[28rem]"
+              />
+              <MotifBackdrop
+                tone="dark"
+                variant="motif-5"
+                className="absolute -bottom-24 -left-16 h-64 w-64 opacity-50 sm:h-72 sm:w-72"
+              />
+            </>
+          }
         />
-        {SHOW_HERO_BLUE_OVERLAY && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(2,12,48,0.28) 0%, rgba(0,27,77,0.62) 28%, rgba(0,27,77,0.78) 52%, rgba(2,12,48,0.92) 78%, rgba(2,12,48,0.97) 100%)",
-            }}
-          />
-        )}
-        {SHOW_HERO_MOTIFS && (
-          <>
-            <MotifBackdrop
-              tone="dark"
-              className="absolute -right-24 -top-16 h-80 w-80 opacity-80 sm:h-[28rem] sm:w-[28rem]"
-            />
-            <MotifBackdrop
-              tone="dark"
-              variant="motif-5"
-              className="absolute -bottom-24 -left-16 h-64 w-64 opacity-50 sm:h-72 sm:w-72"
-            />
-          </>
-        )}
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <Badge
               variant="dark"
               className="eyebrow-label px-3.5 py-1.5 backdrop-blur-xs"
-              style={{ backgroundColor: "rgba(2, 12, 48, 0.72)" }}
+              style={HERO_BADGE_STYLE}
             >
               {SITE_TAGLINE}
             </Badge>

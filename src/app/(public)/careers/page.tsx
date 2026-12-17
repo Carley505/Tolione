@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { CheckCircle2, GraduationCap, Layers, Users } from "lucide-react";
 import { MotifBackdrop } from "@/components/brand/motif";
 import { ContractorApplicationForm } from "@/components/forms/contractor-application-form";
+import {
+  HERO_BADGE_STYLE,
+  HeroBackdrop,
+} from "@/components/sections/hero-backdrop";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
@@ -59,19 +63,28 @@ export default function CareersPage() {
         ])}
       />
       <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-24">
-        <MotifBackdrop
-          tone="dark"
-          variant="motif-4"
-          className="absolute -right-16 -top-16 h-72 w-72"
+        <HeroBackdrop
+          src="/images/hero-careers.webp"
+          motifs={
+            <MotifBackdrop
+              tone="dark"
+              variant="motif-4"
+              className="absolute -right-16 -top-16 h-72 w-72"
+            />
+          }
         />
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <Badge variant="dark" className="eyebrow-label">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <Badge
+            variant="dark"
+            className="eyebrow-label backdrop-blur-xs"
+            style={HERO_BADGE_STYLE}
+          >
             Careers &amp; Mentoring
           </Badge>
           <h1 className="mt-5 max-w-3xl font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">
             Do meaningful finance work, from wherever you are
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
             Tolione GS is growing, and we are looking for careful, curious
             people who want to use their skills for organisations that feed
             families, support young people, and protect water. We train and

@@ -10,6 +10,10 @@ import {
 } from "lucide-react";
 import { MotifBackdrop } from "@/components/brand/motif";
 import { CtaBanner } from "@/components/sections/cta-banner";
+import {
+  HERO_BADGE_STYLE,
+  HeroBackdrop,
+} from "@/components/sections/hero-backdrop";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
@@ -71,19 +75,29 @@ export default function WhoWeServePage() {
         ])}
       />
       <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-24">
-        <MotifBackdrop
-          tone="dark"
-          variant="motif-3"
-          className="absolute -right-16 -top-16 h-72 w-72"
+        <HeroBackdrop
+          src="/images/hero-who-we-serve.webp"
+          imageClassName="object-[center_20%] sm:object-center"
+          motifs={
+            <MotifBackdrop
+              tone="dark"
+              variant="motif-3"
+              className="absolute -right-16 -top-16 h-72 w-72"
+            />
+          }
         />
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <Badge variant="dark" className="eyebrow-label">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <Badge
+            variant="dark"
+            className="eyebrow-label backdrop-blur-xs"
+            style={HERO_BADGE_STYLE}
+          >
             Who We Serve
           </Badge>
           <h1 className="mt-5 max-w-3xl font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">
             Small and mid-sized nonprofits in North America and East Africa
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
             We work with organisations that do important work with small teams.
             If you are the founder, executive director, or treasurer who ends up
             doing the books at night, we built Tolione GS for you.

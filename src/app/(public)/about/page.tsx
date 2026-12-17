@@ -4,6 +4,10 @@ import { ArrowRight, Compass, Eye, ShieldCheck, Users } from "lucide-react";
 import { MotifBackdrop } from "@/components/brand/motif";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
 import { CtaBanner } from "@/components/sections/cta-banner";
+import {
+  HERO_BADGE_STYLE,
+  HeroBackdrop,
+} from "@/components/sections/hero-backdrop";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
@@ -61,19 +65,29 @@ export default function AboutPage() {
         ])}
       />
       <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-24">
-        <MotifBackdrop
-          tone="dark"
-          variant="motif-1"
-          className="absolute -right-16 -top-16 h-72 w-72"
+        <HeroBackdrop
+          src="/images/hero-about.webp"
+          imageClassName="object-[70%_center] sm:object-right"
+          motifs={
+            <MotifBackdrop
+              tone="dark"
+              variant="motif-1"
+              className="absolute -right-16 -top-16 h-72 w-72"
+            />
+          }
         />
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <Badge variant="dark" className="eyebrow-label">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <Badge
+            variant="dark"
+            className="eyebrow-label backdrop-blur-xs"
+            style={HERO_BADGE_STYLE}
+          >
             About Tolione GS
           </Badge>
           <h1 className="mt-5 max-w-3xl font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">
             The back office behind mission-driven organisations
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
             Tolione GS brings bookkeeping, grant support, and practical
             management guidance together under one roof—building both client
             capacity and trained talent across North America and East Africa.

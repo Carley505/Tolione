@@ -10,6 +10,10 @@ import {
 } from "lucide-react";
 import { MotifBackdrop } from "@/components/brand/motif";
 import { CtaBanner } from "@/components/sections/cta-banner";
+import {
+  HERO_BADGE_STYLE,
+  HeroBackdrop,
+} from "@/components/sections/hero-backdrop";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
@@ -86,19 +90,28 @@ export default function ServicesPage() {
       />
       <JsonLd data={buildFaqJsonLd(SERVICE_FAQS)} />
       <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-24">
-        <MotifBackdrop
-          tone="dark"
-          variant="motif-2"
-          className="absolute -right-16 -top-16 h-72 w-72"
+        <HeroBackdrop
+          src="/images/hero-services.webp"
+          motifs={
+            <MotifBackdrop
+              tone="dark"
+              variant="motif-2"
+              className="absolute -right-16 -top-16 h-72 w-72"
+            />
+          }
         />
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <Badge variant="dark" className="eyebrow-label">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <Badge
+            variant="dark"
+            className="eyebrow-label backdrop-blur-xs"
+            style={HERO_BADGE_STYLE}
+          >
             Services
           </Badge>
           <h1 className="mt-5 max-w-3xl font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">
             Integrated grants, bookkeeping, and management support
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
             Books, grants, and management handled by one team that understands
             how nonprofits are funded. Choose one service or bring all three
             under one roof.

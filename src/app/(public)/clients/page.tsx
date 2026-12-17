@@ -4,6 +4,10 @@ import { MotifBackdrop } from "@/components/brand/motif";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
 import { ClientLogo } from "@/components/clients/client-logo";
 import { CtaBanner } from "@/components/sections/cta-banner";
+import {
+  HERO_BADGE_STYLE,
+  HeroBackdrop,
+} from "@/components/sections/hero-backdrop";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
@@ -33,19 +37,28 @@ export default function ClientsPage() {
         ])}
       />
       <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-24">
-        <MotifBackdrop
-          tone="dark"
-          variant="motif-5"
-          className="absolute -right-16 -top-16 h-72 w-72"
+        <HeroBackdrop
+          src="/images/hero-clients.webp"
+          motifs={
+            <MotifBackdrop
+              tone="dark"
+              variant="motif-5"
+              className="absolute -right-16 -top-16 h-72 w-72"
+            />
+          }
         />
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <Badge variant="dark" className="eyebrow-label">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <Badge
+            variant="dark"
+            className="eyebrow-label backdrop-blur-xs"
+            style={HERO_BADGE_STYLE}
+          >
             Clients &amp; Impact
           </Badge>
           <h1 className="mt-5 max-w-3xl font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">
             Behind-the-scenes support for mission-driven organisations
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
             We work behind the scenes so mission-driven organisations can spend
             their time on the people they serve. Here are some of the
             organisations we support, and what we do for them.
