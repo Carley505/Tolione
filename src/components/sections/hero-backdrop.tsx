@@ -6,10 +6,10 @@ export const SHOW_HERO_BLUE_OVERLAY = true;
 export const SHOW_HERO_MOTIFS = false;
 
 export const HERO_GRADIENT_OVERLAY =
-  "linear-gradient(180deg, rgba(2,12,48,0.28) 0%, rgba(0,27,77,0.62) 28%, rgba(0,27,77,0.78) 52%, rgba(2,12,48,0.92) 78%, rgba(2,12,48,0.97) 100%)";
+  "linear-gradient(180deg, rgba(2,12,48,0.25) 0%, rgba(0,27,77,0.56) 28%, rgba(0,27,77,0.70) 52%, rgba(2,12,48,0.83) 78%, rgba(2,12,48,0.87) 100%)";
 
 export const HERO_GRADIENT_OVERLAY_MOBILE =
-  "linear-gradient(180deg, rgba(2,12,48,0.34) 0%, rgba(0,27,77,0.72) 26%, rgba(0,27,77,0.86) 52%, rgba(2,12,48,0.95) 78%, rgba(2,12,48,0.98) 100%)";
+  "linear-gradient(180deg, rgba(2,12,48,0.31) 0%, rgba(0,27,77,0.65) 26%, rgba(0,27,77,0.77) 52%, rgba(2,12,48,0.86) 78%, rgba(2,12,48,0.88) 100%)";
 
 export const HERO_BADGE_STYLE = {
   backgroundColor: "rgba(2, 12, 48, 0.72)",
