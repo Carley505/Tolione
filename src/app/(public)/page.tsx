@@ -184,7 +184,7 @@ export default function HomePage() {
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-midnight py-20 text-white sm:py-28">
         <HeroBackdrop
-          src="/images/hero-finance-desk.webp"
+          src="/images/hero-finance-desk-v2.webp"
           imageClassName="object-center sm:object-right"
           motifs={
             <>
