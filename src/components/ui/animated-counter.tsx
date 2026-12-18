@@ -98,7 +98,7 @@ export function AnimatedCounter({ value, className }: AnimatedCounterProps) {
 
         frameId = window.requestAnimationFrame(tick);
       },
-      { threshold: 0.25 }
+      { threshold: 0.25, rootMargin: "0px 0px -20% 0px" }
     );
 
     observer.observe(node);
