@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { MotifBackdrop } from "@/components/brand/motif";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
-import { ClientLogo } from "@/components/clients/client-logo";
+import { SectorMark } from "@/components/clients/sector-mark";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import {
   HERO_BADGE_STYLE,
@@ -27,7 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  CLIENTS,
+  ENGAGEMENTS,
   FEATURED_CASE_STUDY,
   RESULTS_HIGHLIGHTS,
 } from "@/lib/clients";
@@ -244,37 +244,50 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Client Logo Strip */}
+      {/* Sectors & Regions Strip */}
       <section
-        aria-labelledby="client-logo-strip-heading"
+        aria-labelledby="sectors-strip-heading"
         className="border-b border-border-soft bg-white py-10 sm:py-12"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-            <h2
-              id="client-logo-strip-heading"
-              className="eyebrow-label text-muted-ink"
-            >
-              Trusted by nonprofits in the US, Canada and Kenya
-            </h2>
+            <div>
+              <h2
+                id="sectors-strip-heading"
+                className="eyebrow-label text-muted-ink"
+              >
+                Sectors we support across the US, Canada and Kenya
+              </h2>
+              <p className="mt-1.5 text-sm text-muted-ink">
+                Client identities are kept confidential by default — explore
+                anonymised outcomes instead.
+              </p>
+            </div>
             <Link
-              href="/clients"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-strong hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong rounded"
+              href="/impact"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded text-sm font-semibold text-blue-strong hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong"
             >
-              See our clients and impact
+              Explore our impact
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
-            {CLIENTS.map((client) => (
+            {ENGAGEMENTS.map((engagement) => (
               <Link
-                key={client.slug}
-                href={`/clients#${client.slug}`}
-                aria-label={`${client.name} — view client profile`}
+                key={engagement.slug}
+                href={`/impact#${engagement.slug}`}
                 className="group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong focus-visible:ring-offset-2"
               >
-                <ClientLogo client={client} variant="strip" />
+                <SectorMark
+                  iconKey={engagement.iconKey}
+                  label={engagement.shortLabel}
+                  variant="strip"
+                />
+                <span className="sr-only">
+                  {" "}
+                  — {engagement.title} ({engagement.countryGroup})
+                </span>
               </Link>
             ))}
           </div>
@@ -500,12 +513,12 @@ export default function HomePage() {
                 </p>
                 <div className="mt-8">
                   <Link
-                    href={`/clients#case-study-${FEATURED_CASE_STUDY.slug}`}
+                    href={`/impact#case-study-${FEATURED_CASE_STUDY.slug}`}
                     className={cn(
                       buttonVariants({ variant: "primary", size: "lg" })
                     )}
                   >
-                    Read the full story
+                    Read the full case note
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>
@@ -518,25 +531,29 @@ export default function HomePage() {
                   className="absolute -bottom-10 -right-10 h-48 w-48 opacity-80"
                 />
                 <div className="relative">
-                  <p className="eyebrow-label text-cyan">Featured partner</p>
+                  <p className="eyebrow-label text-cyan">Featured engagement</p>
                   <p className="mt-2 font-heading text-2xl font-bold text-white">
-                    {FEATURED_CASE_STUDY.clientName}
+                    {FEATURED_CASE_STUDY.clientLabel}
                   </p>
                   <p className="mt-1 text-sm text-slate-300">
-                    Capron, Virginia, USA
+                    {FEATURED_CASE_STUDY.regionLabel} &middot; Identity kept confidential
                   </p>
                 </div>
                 <dl className="relative space-y-4 border-t border-white/15 pt-6 text-sm">
                   <div>
                     <dt className="text-slate-300">Reach highlighted</dt>
                     <dd className="mt-1 font-heading text-2xl font-bold text-cyan tabular-nums">
-                      <AnimatedCounter value="1,300+" /> families
+                      <AnimatedCounter
+                        value={FEATURED_CASE_STUDY.reachValue ?? "1,000+"}
+                      />{" "}
+                      {FEATURED_CASE_STUDY.reachSuffix ?? "families"}
                     </dd>
                   </div>
                   <div>
                     <dt className="text-slate-300">Scope</dt>
                     <dd className="mt-1 font-medium text-white">
-                      QuickBooks Online · CPA review prep · State grant compliance
+                      {FEATURED_CASE_STUDY.scopeSummary ??
+                        "QuickBooks Online · CPA review prep · State grant compliance"}
                     </dd>
                   </div>
                 </dl>
@@ -598,8 +615,8 @@ export default function HomePage() {
           ) : (
             <div className="mt-12">
               <PlaceholderNotice
-                label="[ADD TESTIMONIAL / APPROVED CLIENT QUOTES]"
-                description="Awaiting approved executive director quotes from Family 4 Eternity, Isle of Wight Community Food Pantry, and Healthy Aligned Living. Stays hidden in production while empty."
+                label="[ADD ANONYMISED TESTIMONIALS]"
+                description="Add consented quotes attributed by role and sector (e.g., 'Executive Director, US Food Security Nonprofit'). Stays hidden in production while empty."
               />
             </div>
           )}

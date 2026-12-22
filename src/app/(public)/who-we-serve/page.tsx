@@ -169,21 +169,21 @@ export default function WhoWeServePage() {
           <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-xl border border-blue/20 bg-white p-6 sm:flex-row sm:items-center">
             <div>
               <p className="font-heading text-lg font-semibold text-navy">
-                See the organisations we support
+                Explore our anonymised impact
               </p>
               <p className="mt-1 text-sm text-muted-ink">
-                Explore client profiles and case studies across the United
-                States, Canada, and Kenya.
+                Review representative engagements and case notes across the
+                United States, Canada, and Kenya.
               </p>
             </div>
             <Link
-              href="/clients"
+              href="/impact"
               className={cn(
                 buttonVariants({ variant: "secondary", size: "default" }),
                 "shrink-0"
               )}
             >
-              See our clients and impact
+              Explore our impact
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -201,8 +201,7 @@ export default function WhoWeServePage() {
               <p className="mt-3 text-sm leading-relaxed text-muted-ink sm:text-base">
                 We deliver everything remotely, with secure access to your
                 systems and regular video check-ins. Our team works across US
-                and Canadian time zones, from Hawaiʻi to the East Coast, and in
-                East Africa.
+                and Canadian time zones and in East Africa.
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">

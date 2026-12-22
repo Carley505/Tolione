@@ -54,7 +54,7 @@ describe("SEO helpers", () => {
 
     const crumbs = buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
-      { name: "Clients & Impact", path: "/clients" },
+      { name: "Impact", path: "/impact" },
     ]);
     expect(crumbs["@type"]).toBe("BreadcrumbList");
 

@@ -11,7 +11,7 @@ const PUBLIC_ROUTES = [
   "/",
   "/services",
   "/who-we-serve",
-  "/clients",
+  "/impact",
   "/about",
   "/careers",
   "/resources",

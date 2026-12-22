@@ -1,41 +1,36 @@
-export interface ClientLogoAsset {
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-  /** Optional background color for dark-background marks so tiles blend seamlessly. */
-  tileBackground?: string;
-  /** True when the image is an icon-only mark that pairs well with the organisation name. */
-  iconOnly?: boolean;
-  /** True for circular seal logos that read cleanest in a rounded frame. */
-  circular?: boolean;
-}
+export type SectorIconKey =
+  | "food"
+  | "advocacy"
+  | "community"
+  | "pantry"
+  | "youth"
+  | "water"
+  | "climate";
 
-export interface ClientProfile {
+export interface EngagementProfile {
   slug: string;
-  name: string;
-  shortWordmark?: {
-    primary: string;
-    secondary: string;
-  };
-  location: string;
+  title: string;
+  shortLabel: string;
+  orgType: string;
   countryGroup: "United States" | "Canada" | "Kenya";
-  websiteUrl?: string;
-  websiteLabel?: string;
+  iconKey: SectorIconKey;
   mission: string;
   howWeHelp: string[];
-  logo?: ClientLogoAsset;
 }
 
 export interface CaseStudy {
   slug: string;
-  clientSlug: string;
-  clientName: string;
+  engagementSlug: string;
+  clientLabel: string;
+  regionLabel: string;
   title: string;
   summary: string;
   challenge: string;
   whatWeDid: string;
   result: string;
+  reachValue?: string;
+  reachSuffix?: string;
+  scopeSummary?: string;
 }
 
 export interface ResultHighlight {
@@ -44,20 +39,20 @@ export interface ResultHighlight {
 }
 
 /**
- * Draft client portfolio sourced from the owner's website copy document.
- * Confirm written client display approvals (and Jaya Karbon Kounsel inclusion
- * in the top logo strip / client count) prior to public production launch.
+ * Anonymised engagement portfolio to protect client confidentiality.
+ * No client names, logos, domains, cities, or unique program titles are
+ * published here; private references can be shared during a discovery call.
  */
-export const CLIENTS: ClientProfile[] = [
+export const ENGAGEMENTS: EngagementProfile[] = [
   {
-    slug: "family-4-eternity",
-    name: "Family 4 Eternity",
-    location: "Capron, Virginia, USA",
+    slug: "engagement-01",
+    title: "Regional Food Security Nonprofit",
+    shortLabel: "Food Security",
+    orgType: "US Nonprofit Organisation",
     countryGroup: "United States",
-    websiteUrl: "https://family4eternity.org",
-    websiteLabel: "family4eternity.org",
+    iconKey: "food",
     mission:
-      "A Virginia nonprofit fighting food insecurity through free food distribution, a community garden and farm, food rescue, congregate meals, and emergency food delivery across Southampton County, Franklin, and neighboring communities.",
+      "A growing community nonprofit addressing food insecurity through free food distribution, community gardening, food rescue, congregate meals, and emergency food delivery.",
     howWeHelp: [
       "Monthly bookkeeping in QuickBooks Online",
       "Annual financial statements for independent CPA review",
@@ -65,26 +60,16 @@ export const CLIENTS: ClientProfile[] = [
       "State grant compliance and reimbursement claims",
       "Funder reporting",
     ],
-    logo: {
-      src: "/clients/family-4-eternity.png",
-      alt: "Family 4 Eternity logo",
-      width: 1466,
-      height: 1800,
-    },
   },
   {
-    slug: "f4e-advocacy",
-    name: "F4E Advocacy",
-    shortWordmark: {
-      primary: "F4E",
-      secondary: "Advocacy",
-    },
-    location: "Southampton County, Virginia, USA",
+    slug: "engagement-02",
+    title: "Mental Health & Advocacy Affiliate",
+    shortLabel: "Mental Health",
+    orgType: "US Nonprofit Organisation",
     countryGroup: "United States",
-    websiteUrl: "https://family4eternity.org/f4eadvocacy",
-    websiteLabel: "family4eternity.org/f4eadvocacy",
+    iconKey: "advocacy",
     mission:
-      "A sister nonprofit of Family 4 Eternity offering mental health and advocacy services at reduced fees, connecting individuals and families in Western Tidewater with the resources and support they need.",
+      "A mission-driven nonprofit providing accessible mental health and advocacy services at reduced fees, connecting individuals and families with community resources and support.",
     howWeHelp: [
       "Grant research and applications",
       "Program budgets",
@@ -92,78 +77,61 @@ export const CLIENTS: ClientProfile[] = [
     ],
   },
   {
-    slug: "family-4-eternity-international",
-    name: "Family 4 Eternity International",
-    location: "Kenya",
+    slug: "engagement-03",
+    title: "Cross-Border Community Support Chapter",
+    shortLabel: "Community Support",
+    orgType: "Kenyan NGO",
     countryGroup: "Kenya",
+    iconKey: "community",
     mission:
-      "The Kenyan chapter of Family 4 Eternity, extending its food security and family support mission to communities in Kenya.",
+      "An East African chapter extending a food security and family support mission to local communities through grassroots outreach and structured partnerships.",
     howWeHelp: [
       "Governance and board setup",
       "NGO registration support",
       "Financial policies and budgeting",
     ],
-    logo: {
-      src: "/clients/family-4-eternity-international-v2.png",
-      alt: "Family 4 Eternity International logo",
-      width: 324,
-      height: 175,
-    },
   },
   {
-    slug: "isle-of-wight-community-food-pantry",
-    name: "Isle of Wight Community Food Pantry",
-    location: "Windsor, Virginia, USA",
+    slug: "engagement-04",
+    title: "Community Food Pantry & Youth Meal Program",
+    shortLabel: "Food Pantries",
+    orgType: "US Nonprofit Organisation",
     countryGroup: "United States",
-    websiteUrl: "https://theisleofwightcommunityfoodpantry.com",
-    websiteLabel: "theisleofwightcommunityfoodpantry.com",
+    iconKey: "pantry",
     mission:
-      'A community food pantry serving Isle of Wight County and nearby communities with monthly mobile food distributions, the "Backpacks of Love" weekend meal and literacy program for school children, and referrals to community support.',
+      "A local food pantry running regular mobile food distributions, weekend meal and literacy packs for school children, and referrals to wraparound community support.",
     howWeHelp: [
       "Annual operating budgets",
       "Grant pipeline management",
       "Proposals and letters of inquiry",
       "Funder impact and expenditure reports",
     ],
-    logo: {
-      src: "/clients/isle-of-wight-food-pantry-v2.jpeg",
-      alt: "Isle of Wight Community Food Pantry logo",
-      width: 468,
-      height: 428,
-    },
   },
   {
-    slug: "healthy-aligned-living",
-    name: "Healthy Aligned Living",
-    location: "Edmonton, Alberta, Canada",
+    slug: "engagement-05",
+    title: "Youth Wellness & Recovery Charity",
+    shortLabel: "Youth & Recovery",
+    orgType: "Canadian Registered Charity",
     countryGroup: "Canada",
-    websiteUrl: "https://healthyalignedliving.com",
-    websiteLabel: "healthyalignedliving.com",
+    iconKey: "youth",
     mission:
-      "A registered Canadian charity helping youth aged 14 to 29 heal from addiction, trauma, and mental health challenges through workshops, peer mentorship, and a supportive community.",
+      "A registered charity supporting young adults and youth recovering from addiction, trauma, and mental health challenges through workshops, peer mentorship, and community care.",
     howWeHelp: [
       "Monthly bookkeeping and bank reconciliations in QuickBooks Online",
       "Grant budget vs. actual reporting",
       "Grant writing and a grants team process",
       "Donation receipt review for CRA requirements",
     ],
-    logo: {
-      src: "/clients/healthy-aligned-living-v2.jpeg",
-      alt: "Healthy Aligned Living logo",
-      width: 368,
-      height: 146,
-      tileBackground: "#2D5E40",
-    },
   },
   {
-    slug: "world-water-solutions",
-    name: "World Water Solutions",
-    location: "Kurtistown, Hawaiʻi, USA",
+    slug: "engagement-06",
+    title: "Environmental & Clean Water Nonprofit",
+    shortLabel: "Clean Water",
+    orgType: "US Nonprofit Organisation",
     countryGroup: "United States",
-    websiteUrl: "https://worldwatersolution.org",
-    websiteLabel: "worldwatersolution.org",
+    iconKey: "water",
     mission:
-      "A Native-led water nonprofit working to protect, purify, and preserve water and restore balance between people, water, and food through research, clean-water projects, and community education.",
+      "A community-led water nonprofit dedicated to protecting, purifying, and preserving water resources through research, clean-water projects, and public education.",
     howWeHelp: [
       "QuickBooks Online setup and chart of accounts",
       "Operating budgets",
@@ -171,41 +139,27 @@ export const CLIENTS: ClientProfile[] = [
       "Fiscal sponsorship onboarding",
       "Grant research and applications",
     ],
-    logo: {
-      src: "/clients/world-water-solutions-v2.jpeg",
-      alt: "World Water Solutions logo",
-      width: 840,
-      height: 488,
-      tileBackground: "#016948",
-    },
   },
   {
-    slug: "jaya-karbon-kounsel",
-    name: "Jaya Karbon Kounsel",
-    location: "Nanyuki, Laikipia County, Kenya",
+    slug: "engagement-07",
+    title: "Climate Resilience & Livelihoods NGO",
+    shortLabel: "Climate Action",
+    orgType: "Kenyan NGO",
     countryGroup: "Kenya",
-    websiteUrl: "https://jayakarbonkounsel.org",
-    websiteLabel: "jayakarbonkounsel.org",
+    iconKey: "climate",
     mission:
-      "A climate action nonprofit that trains and equips rural communities with climate knowledge and adaptation skills, promoting community-led, locally owned solutions that help people earn income, cut costs, and build resilient livelihoods.",
+      "A climate action organisation equipping rural communities with practical adaptation skills and locally owned solutions that strengthen incomes and resilience.",
     howWeHelp: [
       "Grant research and applications",
       "Organisational documents for funders",
       "Registration and compliance support for a new Kenyan nonprofit",
     ],
-    logo: {
-      src: "/clients/jaya-karbon-kounsel.png",
-      alt: "Jaya Karbon Kounsel logo",
-      width: 500,
-      height: 500,
-      iconOnly: true,
-    },
   },
 ];
 
 export const RESULTS_HIGHLIGHTS: ResultHighlight[] = [
   {
-    value: String(CLIENTS.length),
+    value: String(ENGAGEMENTS.length),
     label: "client organisations supported",
   },
   {
@@ -224,9 +178,10 @@ export const RESULTS_HIGHLIGHTS: ResultHighlight[] = [
 
 export const CASE_STUDIES: CaseStudy[] = [
   {
-    slug: "world-water-solutions",
-    clientSlug: "world-water-solutions",
-    clientName: "World Water Solutions",
+    slug: "clean-water-foundations",
+    engagementSlug: "engagement-06",
+    clientLabel: "Environmental & Clean Water Nonprofit",
+    regionLabel: "United States",
     title: "Building the finance foundations of a new nonprofit",
     summary:
       "Standing up QuickBooks Online, board governance documents, Form 1023 financial data, and fiscal sponsorship so a newly incorporated water nonprofit could pursue foundation grants.",
@@ -235,12 +190,13 @@ export const CASE_STUDIES: CaseStudy[] = [
     whatWeDid:
       "Set up QuickBooks Online and a chart of accounts; built a two-year operating budget; drafted bylaws and a conflict of interest policy for board adoption; prepared the financial sections of the IRS Form 1023; and led conversations with prospective fiscal sponsors through to onboarding.",
     result:
-      "World Water Solutions now has clean books, board-approved governance documents, and a fiscal sponsor, so it can apply for foundation grants while its 501(c)(3) application is pending.",
+      "The organisation now has clean books, board-approved governance documents, and a fiscal sponsor, allowing it to apply for foundation grants while its 501(c)(3) application is pending.",
   },
   {
-    slug: "healthy-aligned-living",
-    clientSlug: "healthy-aligned-living",
-    clientName: "Healthy Aligned Living",
+    slug: "youth-charity-grant-reporting",
+    engagementSlug: "engagement-05",
+    clientLabel: "Youth Wellness & Recovery Charity",
+    regionLabel: "Canada",
     title: "Grant reporting a funder can trust",
     summary:
       "Reconciling multi-account books and delivering a clear budget vs. actual municipal grant report spanning a newly registered charity and its delivery partner.",
@@ -252,18 +208,22 @@ export const CASE_STUDIES: CaseStudy[] = [
       "A clear, funder-ready report, plus monthly books that make the next report quicker to produce.",
   },
   {
-    slug: "family-4-eternity",
-    clientSlug: "family-4-eternity",
-    clientName: "Family 4 Eternity",
+    slug: "food-security-audit-ready",
+    engagementSlug: "engagement-01",
+    clientLabel: "Regional Food Security Nonprofit",
+    regionLabel: "United States",
     title: "From grassroots food ministry to audit-ready nonprofit",
     summary:
-      "Family 4 Eternity, a fast-growing Virginia nonprofit fighting food insecurity, was supporting more than 1,300 families with a very small team while applying to many funders and managing a reimbursement-based state grant. We took on their monthly books in QuickBooks Online, prepared year-end financial statements for an independent CPA review, kept their state grant compliant, and built a steady pipeline of state, corporate, and foundation applications.",
+      "A fast-growing US food security nonprofit was supporting more than 1,000 families with a very small team while applying to many funders and managing a reimbursement-based state grant. We took on their monthly books in QuickBooks Online, prepared year-end financial statements for an independent CPA review, kept their state grant compliant, and built a steady pipeline of state, corporate, and foundation applications.",
     challenge:
       "A fast-growing food nonprofit was applying to many funders and managing a reimbursement-based state grant with a very small team.",
     whatWeDid:
       "Kept monthly books in QuickBooks Online, prepared year-end financial statements for an independent CPA review, managed grant compliance and reimbursement claims, and built a pipeline of state, corporate, and foundation applications.",
     result:
       "Reviewed financial statements to share with funders, reimbursements received on the state grant, and a steady flow of applications.",
+    reachValue: "1,000+",
+    reachSuffix: "families",
+    scopeSummary: "QuickBooks Online · CPA review prep · State grant compliance",
   },
 ];
 

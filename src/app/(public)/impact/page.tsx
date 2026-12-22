@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, CheckCircle2, MapPin } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, Globe2, ShieldCheck } from "lucide-react";
 import { MotifBackdrop } from "@/components/brand/motif";
 import { PlaceholderNotice } from "@/components/brand/placeholder-notice";
-import { ClientLogo } from "@/components/clients/client-logo";
+import { SectorMark } from "@/components/clients/sector-mark";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import {
   HERO_BADGE_STYLE,
@@ -13,19 +14,22 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CASE_STUDIES, CLIENTS } from "@/lib/clients";
+import { CASE_STUDIES, ENGAGEMENTS } from "@/lib/clients";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
-import { CONFIRMED_TESTIMONIALS, shouldShowPlaceholders } from "@/lib/site-config";
+import {
+  CONFIRMED_TESTIMONIALS,
+  shouldShowPlaceholders,
+} from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Clients & Impact",
+  title: "Impact",
   description:
-    "Explore the nonprofits, charities, and NGOs Tolione GS supports across the United States, Canada, and Kenya, along with selected case studies.",
-  path: "/clients",
+    "Anonymised nonprofit engagements and case notes across the United States, Canada, and Kenya, shared with full respect for client confidentiality.",
+  path: "/impact",
 });
 
-export default function ClientsPage() {
+export default function ImpactPage() {
   const showPlaceholders = shouldShowPlaceholders();
 
   return (
@@ -33,7 +37,7 @@ export default function ClientsPage() {
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
-          { name: "Clients & Impact", path: "/clients" },
+          { name: "Impact", path: "/impact" },
         ])}
       />
       <section className="relative overflow-hidden bg-midnight py-16 text-white sm:py-24">
@@ -53,24 +57,24 @@ export default function ClientsPage() {
             className="eyebrow-label backdrop-blur-xs"
             style={HERO_BADGE_STYLE}
           >
-            Clients &amp; Impact
+            Our Impact
           </Badge>
           <h1 className="mt-5 max-w-3xl font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">
-            Behind-the-scenes support for mission-driven organisations
+            Behind-the-scenes support, confidential by design
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
-            We work behind the scenes so mission-driven organisations can spend
-            their time on the people they serve. Here are some of the
-            organisations we support, and what we do for them.
+            We protect the privacy of every organisation we serve. Explore
+            anonymised engagements and outcomes across North America and East
+            Africa—with private references available on request.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a
-              href="#organisations"
+              href="#engagements"
               className={cn(
                 buttonVariants({ variant: "secondary-on-dark", size: "sm" })
               )}
             >
-              Client profiles ({CLIENTS.length})
+              Engagement snapshot ({ENGAGEMENTS.length})
             </a>
             <a
               href="#case-studies"
@@ -78,65 +82,91 @@ export default function ClientsPage() {
                 buttonVariants({ variant: "secondary-on-dark", size: "sm" })
               )}
             >
-              Case studies ({CASE_STUDIES.length})
+              Case notes ({CASE_STUDIES.length})
             </a>
           </div>
         </div>
       </section>
 
-      {/* Client Portfolio */}
-      <section id="organisations" className="scroll-mt-24 bg-white py-16 sm:py-24">
+      {/* Confidentiality Pledge */}
+      <section className="border-b border-border-soft bg-mist/70 py-8">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col items-start justify-between gap-5 rounded-xl border border-blue/20 bg-white p-6 shadow-xs sm:flex-row sm:items-center">
+            <div className="flex items-start gap-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue/10 text-blue-strong">
+                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="font-heading text-base font-semibold text-navy">
+                  Client confidentiality pledge
+                </p>
+                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-ink">
+                  Because we manage books, bank reconciliations, and grant
+                  filings, we never publish client names, logos, or identifying
+                  details. Private references can be arranged during a discovery
+                  call.
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/contact"
+              className={cn(
+                buttonVariants({ variant: "secondary", size: "sm" }),
+                "shrink-0 whitespace-nowrap"
+              )}
+            >
+              Request a private reference
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Anonymised Engagement Portfolio */}
+      <section id="engagements" className="scroll-mt-24 bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
-            eyebrow="Who We Support"
+            eyebrow="Anonymised Portfolio"
             title="Organisations across the US, Canada, and Kenya"
-            description="Every engagement pairs accurate financial tracking, disciplined grant management, or practical governance tailored to each organisation's stage."
+            description="Representative engagements pairing accurate financial tracking, disciplined grant management, or practical governance tailored to each organisation's stage."
           />
 
           <div className="mt-12 grid gap-6 md:grid-cols-2">
-            {CLIENTS.map((client) => (
+            {ENGAGEMENTS.map((engagement) => (
               <Card
-                key={client.slug}
-                id={client.slug}
+                key={engagement.slug}
+                id={engagement.slug}
                 className="flex h-full scroll-mt-28 flex-col"
               >
                 <CardHeader className="space-y-4">
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <ClientLogo client={client} variant="card" />
-                    <Badge variant="blue">{client.countryGroup}</Badge>
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <SectorMark iconKey={engagement.iconKey} variant="card" />
+                    <Badge variant="blue">{engagement.countryGroup}</Badge>
                   </div>
 
                   <div>
-                    <CardTitle className="text-2xl">{client.name}</CardTitle>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-ink">
-                      <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="h-4 w-4 shrink-0 text-blue-strong" aria-hidden="true" />
-                        {client.location}
-                      </span>
-                      {client.websiteUrl && client.websiteLabel && (
-                        <a
-                          href={client.websiteUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-medium text-blue-strong hover:text-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong rounded"
-                        >
-                          {client.websiteLabel}
-                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </a>
-                      )}
-                    </div>
+                    <CardTitle className="text-2xl">
+                      {engagement.title}
+                    </CardTitle>
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-muted-ink">
+                      <Globe2
+                        className="h-4 w-4 shrink-0 text-blue-strong"
+                        aria-hidden="true"
+                      />
+                      <span>{engagement.orgType}</span>
+                    </p>
                   </div>
                 </CardHeader>
 
                 <CardContent className="flex flex-1 flex-col justify-between space-y-6">
                   <p className="text-sm leading-relaxed text-muted-ink">
-                    {client.mission}
+                    {engagement.mission}
                   </p>
 
                   <div className="rounded-xl bg-mist/80 p-5">
                     <p className="eyebrow-label text-blue-strong">How we help</p>
                     <ul className="mt-3 space-y-2">
-                      {client.howWeHelp.map((item) => (
+                      {engagement.howWeHelp.map((item) => (
                         <li
                           key={item}
                           className="flex items-start gap-2.5 text-sm text-ink"
@@ -154,23 +184,16 @@ export default function ClientsPage() {
               </Card>
             ))}
           </div>
-
-          <div className="mt-8">
-            <PlaceholderNotice
-              label="[CONFIRM WRITTEN CLIENT DISPLAY APPROVALS]"
-              description="Confirm written approval to display all 7 client names, logos, and summaries prior to public launch. F4E Advocacy currently uses a typographic wordmark until its logo file is supplied."
-            />
-          </div>
         </div>
       </section>
 
-      {/* Case Studies */}
+      {/* Case Notes */}
       <section id="case-studies" className="scroll-mt-24 bg-mist py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
-            eyebrow="Case Studies"
+            eyebrow="Confidential Case Notes"
             title="Real back-office challenges, solved practically"
-            description="How structured bookkeeping, grant readiness, and governance work together across different stages of nonprofit growth."
+            description="How structured bookkeeping, grant readiness, and governance work together across different stages of nonprofit growth—anonymised to protect every partner."
           />
 
           <div className="mt-12 space-y-8">
@@ -183,20 +206,20 @@ export default function ClientsPage() {
                 <div className="grid lg:grid-cols-12">
                   <div className="bg-navy p-6 text-white sm:p-8 lg:col-span-4">
                     <p className="eyebrow-label text-cyan">
-                      Case Study 0{index + 1}
+                      Case Note 0{index + 1}
                     </p>
                     <p className="mt-4 text-sm font-medium text-slate-300">
-                      {study.clientName}
+                      {study.clientLabel} &middot; {study.regionLabel}
                     </p>
                     <h3 className="mt-2 font-heading text-2xl font-bold leading-snug text-white">
                       {study.title}
                     </h3>
                     <div className="mt-6">
                       <a
-                        href={`#${study.clientSlug}`}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan rounded"
+                        href={`#${study.engagementSlug}`}
+                        className="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-cyan hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
                       >
-                        View client profile
+                        View engagement profile
                       </a>
                     </div>
                   </div>
@@ -209,14 +232,16 @@ export default function ClientsPage() {
                       </p>
                     </div>
                     <div>
-                      <p className="eyebrow-label text-blue-strong">What we did</p>
+                      <p className="eyebrow-label text-blue-strong">
+                        What we did
+                      </p>
                       <p className="mt-2.5 text-sm leading-relaxed text-ink">
                         {study.whatWeDid}
                       </p>
                     </div>
                     <div className="rounded-xl border border-blue/20 bg-mist p-4">
                       <p className="eyebrow-label text-blue-strong">Result</p>
-                      <p className="mt-2.5 text-sm leading-relaxed text-navy font-medium">
+                      <p className="mt-2.5 text-sm font-medium leading-relaxed text-navy">
                         {study.result}
                       </p>
                     </div>
@@ -224,13 +249,6 @@ export default function ClientsPage() {
                 </div>
               </Card>
             ))}
-          </div>
-
-          <div className="mt-8">
-            <PlaceholderNotice
-              label="[CONFIRM CASE STUDY APPROVALS & NAMED AWARDS]"
-              description="Obtain written client sign-off for each case study and confirm whether any specific grant awards should be named in the Family 4 Eternity result before production launch."
-            />
           </div>
         </div>
       </section>
@@ -262,8 +280,8 @@ export default function ClientsPage() {
             ) : (
               <div className="mt-8">
                 <PlaceholderNotice
-                  label="[ADD APPROVED TESTIMONIALS]"
-                  description="Awaiting approved quotes from Family 4 Eternity, Isle of Wight Community Food Pantry, and Healthy Aligned Living. This section stays hidden in production while empty."
+                  label="[ADD ANONYMISED TESTIMONIALS]"
+                  description="Add consented quotes attributed by role and sector (e.g., 'Executive Director, US Food Security Nonprofit'). Hidden in production while empty."
                 />
               </div>
             )}
@@ -273,7 +291,7 @@ export default function ClientsPage() {
 
       <CtaBanner
         title="Ready to build the same calm, audit-ready foundation?"
-        description="Book a free 30-minute discovery call to talk through your books, grants, and governance priorities."
+        description="Book a free 30-minute discovery call to talk through your books, grants, and governance priorities—or request a private reference."
       />
     </>
   );

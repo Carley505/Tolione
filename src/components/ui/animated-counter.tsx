@@ -4,7 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 interface AnimatedCounterProps {
-  /** Formatted final display value, e.g. "7", "100+", "1,300+". */
+  /** Formatted final display value, e.g. "7", "100+", "1,000+". */
   value: string;
   className?: string;
 }

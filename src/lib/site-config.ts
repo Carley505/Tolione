@@ -30,7 +30,7 @@ export function shouldShowPlaceholders(): boolean {
 export const NAV_LINKS = [
   { href: "/services", label: "Services", footerLabel: "Services" },
   { href: "/who-we-serve", label: "Who We Serve", footerLabel: "Who We Serve" },
-  { href: "/clients", label: "Clients", footerLabel: "Clients & Impact" },
+  { href: "/impact", label: "Impact", footerLabel: "Our Impact" },
   { href: "/about", label: "About", footerLabel: "About" },
   { href: "/careers", label: "Careers", footerLabel: "Careers" },
   { href: "/resources", label: "Resources", footerLabel: "Resources" },

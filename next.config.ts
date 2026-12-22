@@ -39,6 +39,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/clients",
+        destination: "/impact",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

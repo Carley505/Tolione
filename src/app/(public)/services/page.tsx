@@ -60,7 +60,7 @@ const SERVICE_FAQS = [
   {
     question: "Can you work in our time zone?",
     answer:
-      "Yes. Our team works remotely with clients across US and Canadian time zones, from Hawaiʻi to the East Coast, and in East Africa.",
+      "Yes. Our team works remotely with clients across US and Canadian time zones and in East Africa.",
   },
   {
     question: "How do you keep our financial data safe?",
