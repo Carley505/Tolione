@@ -251,18 +251,12 @@ export default function HomePage() {
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-            <div>
-              <h2
-                id="sectors-strip-heading"
-                className="eyebrow-label text-muted-ink"
-              >
-                Sectors we support across the US, Canada and Kenya
-              </h2>
-              <p className="mt-1.5 text-sm text-muted-ink">
-                Client identities are kept confidential by default — explore
-                anonymised outcomes instead.
-              </p>
-            </div>
+            <h2
+              id="sectors-strip-heading"
+              className="eyebrow-label text-muted-ink"
+            >
+              Sectors we support
+            </h2>
             <Link
               href="/impact"
               className="inline-flex shrink-0 items-center gap-1.5 rounded text-sm font-semibold text-blue-strong hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-strong"
@@ -536,7 +530,7 @@ export default function HomePage() {
                     {FEATURED_CASE_STUDY.clientLabel}
                   </p>
                   <p className="mt-1 text-sm text-slate-300">
-                    {FEATURED_CASE_STUDY.regionLabel} &middot; Identity kept confidential
+                    {FEATURED_CASE_STUDY.regionLabel}
                   </p>
                 </div>
                 <dl className="relative space-y-4 border-t border-white/15 pt-6 text-sm">
